@@ -96,9 +96,9 @@ export default function Footer() {
               className="mt-5 max-w-md text-sm leading-7"
               style={{ color: "var(--footer-muted)" }}
             >
-              Senior Platform Engineer specializing in internal developer
-              platforms, cloud infrastructure, Kubernetes, automation, and
-              reliable engineering systems.
+              Forward Deployed AI Engineer working with customers to build AI
+              agents, cloud infrastructure and reliable systems that run in
+              production.
             </p>
 
             {/* Socials */}
@@ -186,8 +186,8 @@ export default function Footer() {
               className="mt-5 text-sm leading-6"
               style={{ color: "var(--footer-muted)" }}
             >
-              Available for platform engineering, cloud infrastructure, and
-              developer experience opportunities.
+              Available for forward deployed engineering and applied AI
+              opportunities.
             </p>
           </div>
         </div>
@@ -226,7 +226,7 @@ export default function Footer() {
             />
 
             <span className="font-mono">
-              Platform Engineering
+              Forward Deployed Engineering
             </span>
           </div>
         </div>

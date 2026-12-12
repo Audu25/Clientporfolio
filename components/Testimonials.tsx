@@ -84,9 +84,8 @@ export default function Testimonials() {
             className="max-w-2xl text-base leading-7 sm:text-lg"
             style={{ color: "var(--section-muted)" }}
           >
-            A few perspectives on platform engineering, developer
-            experience, infrastructure automation, and building reliable
-            systems at scale.
+            A few perspectives on working together, from platform
+            engineering to building reliable systems at scale.
           </motion.p>
         </div>
 
@@ -181,15 +180,15 @@ export default function Testimonials() {
             className="max-w-2xl text-sm leading-6"
             style={{ color: "var(--section-muted)" }}
           >
-            Building infrastructure that developers can trust, understand,
-            and use without unnecessary operational friction.
+            Building solutions customers can trust, understand, and use
+            from day one.
           </p>
 
           <div
             className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.18em]"
             style={{ color: "var(--section-accent)" }}
           >
-            Platform Engineering
+            Forward Deployed Engineering
             <span className="h-px w-10" style={{ background: "currentColor" }} />
           </div>
         </motion.div>

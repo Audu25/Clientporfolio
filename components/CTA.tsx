@@ -52,10 +52,10 @@ export default function CTA() {
           </p>
 
           <h2 className="text-5xl font-semibold leading-[0.95] tracking-[-0.06em] sm:text-7xl lg:text-[100px]">
-            Build better
+            Ship real
             <br />
             <span style={{ color: "var(--cta-accent)" }}>
-              platforms.
+              AI solutions.
             </span>
           </h2>
 
@@ -63,9 +63,8 @@ export default function CTA() {
             className="mt-8 max-w-2xl text-base leading-7 sm:text-lg"
             style={{ color: "var(--cta-muted)" }}
           >
-            Have a platform engineering challenge, infrastructure problem,
-            or developer experience initiative? Let&apos;s build a reliable
-            solution together.
+            Have a messy problem you want AI to solve, or a prototype that
+            needs to reach production? Let&apos;s build it together.
           </p>
 
           <motion.a
@@ -170,7 +169,7 @@ export default function CTA() {
             </p>
 
             <p className="mt-2 text-sm font-medium">
-              Senior Platform Engineer
+              Forward Deployed AI Engineer
             </p>
           </div>
 
@@ -217,7 +216,7 @@ export default function CTA() {
             className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.18em]"
             style={{ color: "var(--cta-accent)" }}
           >
-            Platform Engineering
+            Forward Deployed Engineering
 
             <span
               className="h-px w-10"

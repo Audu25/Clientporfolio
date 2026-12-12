@@ -177,10 +177,10 @@ export default function About() {
             sm:text-[18px]
           "
         >
-          Hi, I&apos;m Ufedo — a Senior Platform Engineer and AI Agent &
-          IDP Specialist passionate about building reliable infrastructure,
-          intelligent automation and developer platforms that make complex
-          systems easier to use.
+          Hi, I&apos;m Ufedo — a Forward Deployed AI Engineer. I work side by
+          side with customers to understand their real problems, then build
+          AI agents and the cloud infrastructure behind them, and get them
+          running in production.
         </motion.p>
 
         {/* ===================================================

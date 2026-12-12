@@ -4,10 +4,10 @@ import { motion } from "framer-motion";
 import {
   Cloud,
   Container,
-  Boxes,
   GitBranch,
   Activity,
-  ShieldCheck,
+  Users,
+  Bot,
 } from "lucide-react";
 
 import ServiceCard from "./ServiceCard";
@@ -15,6 +15,34 @@ import ServiceCard from "./ServiceCard";
 const services = [
   {
     number: "01",
+    title: "Customer Discovery & Scoping",
+    description:
+      "Working directly with customers to find the real problem, map how things work today, agree on success metrics and scope a first version that can ship fast.",
+    technologies: [
+      "Discovery",
+      "Scoping",
+      "Success Metrics",
+      "Stakeholders",
+      "Demos",
+    ],
+    Icon: Users,
+  },
+  {
+    number: "02",
+    title: "AI Agents & Rapid Prototyping",
+    description:
+      "Building AI agents and working prototypes quickly, testing them on messy real-world data, and adding safety nets so teams can trust what they ship.",
+    technologies: [
+      "Python",
+      "LLMs",
+      "scikit-learn",
+      "Streamlit",
+      "Evaluation",
+    ],
+    Icon: Bot,
+  },
+  {
+    number: "03",
     title: "Cloud & Infrastructure",
     description:
       "Designing scalable cloud infrastructure across AWS, Azure and GCP with reusable Infrastructure as Code, networking, high availability and operational consistency.",
@@ -28,7 +56,7 @@ const services = [
     Icon: Cloud,
   },
   {
-    number: "02",
+    number: "04",
     title: "Kubernetes & Containers",
     description:
       "Building and operating production Kubernetes platforms with standardized workloads, deployment patterns, autoscaling, ingress, RBAC and multi-cluster operations.",
@@ -37,26 +65,12 @@ const services = [
       "EKS",
       "AKS",
       "Helm",
-      "Kustomize",
+      "Docker",
     ],
     Icon: Container,
   },
   {
-    number: "03",
-    title: "Internal Developer Platforms",
-    description:
-      "Creating self-service developer platforms that provide software catalogs, service templates, golden paths and reusable platform capabilities.",
-    technologies: [
-      "Backstage",
-      "IDP",
-      "Golden Paths",
-      "Scaffolder",
-      "Platform APIs",
-    ],
-    Icon: Boxes,
-  },
-  {
-    number: "04",
+    number: "05",
     title: "CI/CD & GitOps",
     description:
       "Engineering reliable delivery pipelines with automated validation, progressive delivery, declarative infrastructure, release governance and rollback controls.",
@@ -70,32 +84,18 @@ const services = [
     Icon: GitBranch,
   },
   {
-    number: "05",
-    title: "SRE & Observability",
+    number: "06",
+    title: "Production Reliability",
     description:
-      "Improving platform reliability through metrics, logging, tracing, alerting and SLI/SLO practices that help teams detect and recover from production issues.",
+      "Keeping customer deployments healthy with monitoring, alerting and SLOs, and leading live incidents as incident commander with blameless postmortems.",
     technologies: [
       "Prometheus",
       "Grafana",
-      "ELK",
       "SLOs",
-      "OpenTelemetry",
+      "Incident Command",
+      "Postmortems",
     ],
     Icon: Activity,
-  },
-  {
-    number: "06",
-    title: "Security & DevSecOps",
-    description:
-      "Embedding security guardrails directly into infrastructure and delivery workflows through least-privilege access, secrets management and policy-driven controls.",
-    technologies: [
-      "IAM",
-      "RBAC",
-      "Vault",
-      "OPA",
-      "Kyverno",
-    ],
-    Icon: ShieldCheck,
   },
 ];
 
@@ -171,9 +171,9 @@ export default function Services() {
             className="flex items-end"
           >
             <p className="max-w-[700px] text-[17px] leading-[1.75] text-[#666666] dark:text-[#A4ADA4] sm:text-[19px]">
-              I build the platforms, infrastructure and engineering systems
-              that allow development teams to ship software with greater
-              speed, consistency and reliability.
+              I work with customers to understand their problems, then build
+              the AI solutions and the infrastructure behind them, and stay
+              until they run reliably in production.
             </p>
           </motion.div>
         </div>
@@ -226,15 +226,14 @@ export default function Services() {
         >
           <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_auto] md:items-end">
             <p className="max-w-[800px] font-[var(--font-display)] text-[clamp(28px,4vw,52px)] leading-[1.02] tracking-[-0.04em]">
-              From infrastructure to developer experience, I build the systems
-              that{" "}
+              From discovery to deployment, I build solutions{" "}
               <span className="text-[#625DE2] dark:text-[#B7FF3C]">
-                power engineering teams.
+                customers actually use.
               </span>
             </p>
 
             <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#777873] dark:text-[#899289]">
-              Platform Engineering
+              Forward Deployed Engineering
             </div>
           </div>
         </motion.div>

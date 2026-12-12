@@ -17,9 +17,9 @@ const sansFont = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Ufedo Audu — Platform Engineer",
+  title: "Ufedo Audu — Forward Deployed AI Engineer",
   description:
-    "Ufedo Audu — Platform Engineer building scalable infrastructure, developer platforms, automation, and reliable systems.",
+    "Ufedo Audu — Forward Deployed AI Engineer working with customers to turn messy real-world problems into AI solutions running in production.",
 };
 
 export default function RootLayout({

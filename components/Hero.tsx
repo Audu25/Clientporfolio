@@ -232,7 +232,7 @@ export default function Hero() {
               MOBILE HERO CONTENT
               
               Mobile only:
-              Name + Platform + Engineer + sentence
+              Name + Forward + Deployed + sentence
               are kept together in one invisible container.
           ================================================== */}
 
@@ -287,7 +287,7 @@ export default function Hero() {
             </motion.div>
 
             {/* =================================================
-                PLATFORM
+                FORWARD
             ================================================== */}
 
             <motion.h1
@@ -319,11 +319,11 @@ export default function Hero() {
                 tracking-[-0.012em]
               "
             >
-              PLATFORM
+              FORWARD
             </motion.h1>
 
             {/* =================================================
-                ENGINEER
+                DEPLOYED
             ================================================== */}
 
             <motion.h2
@@ -355,7 +355,7 @@ export default function Hero() {
                 tracking-[-0.012em]
               "
             >
-              ENGINEER
+              DEPLOYED
             </motion.h2>
 
             {/* =================================================
@@ -389,9 +389,9 @@ export default function Hero() {
                 leading-[1.45]
               "
             >
-              I am a UK based Senior Platform Engineer and
+              I am a UK based Forward Deployed AI Engineer,
               <br />
-              AI Agent & IDP Specialist
+              turning customer problems into working AI
             </motion.p>
           </div>
 
@@ -447,7 +447,7 @@ export default function Hero() {
           </motion.div>
 
           {/* =================================================
-              DESKTOP PLATFORM
+              DESKTOP FORWARD
               
               IMPORTANT:
               Right edge is deliberately kept away from image.
@@ -496,12 +496,12 @@ export default function Hero() {
                 sm:text-[clamp(5.2rem,7vw,7.6rem)]
               "
             >
-              PLATFORM
+              FORWARD
             </h1>
           </motion.div>
 
           {/* =================================================
-              DESKTOP ENGINEER
+              DESKTOP DEPLOYED
               
               Deliberately starts immediately after image.
           ================================================== */}
@@ -548,7 +548,7 @@ export default function Hero() {
                 sm:text-[clamp(5.2rem,7vw,7.6rem)]
               "
             >
-              ENGINEER
+              DEPLOYED
             </h2>
           </motion.div>
 
@@ -594,9 +594,9 @@ export default function Hero() {
               lg:w-[460px]
             "
           >
-            I am a UK based Senior Platform Engineer and
+            I am a UK based Forward Deployed AI Engineer,
             <br />
-            AI Agent & IDP Specialist
+            turning customer problems into working AI
           </motion.p>
 
           {/* =================================================

@@ -6,6 +6,7 @@ import {
   GitBranch,
   Activity,
   ArrowDown,
+  Bot,
 } from "lucide-react";
 
 import ProjectCard from "./ProjectCard";
@@ -13,6 +14,24 @@ import ProjectCard from "./ProjectCard";
 const projects = [
   {
     number: "01",
+    title: "Telecom Ticket Triage Agent",
+    category: "Forward Deployed / AI Agents",
+    description:
+      "An AI agent for an internet provider's support team. It sorts tickets, flags outages as urgent, routes each one to the right team, drafts a first reply, and hands unsure cases to a person. Run as a full customer engagement, from discovery to a working demo, on synthetic data.",
+    technologies: [
+      "Python",
+      "scikit-learn",
+      "pandas",
+      "Streamlit",
+      "Docker",
+      "GitHub Actions",
+    ],
+    metric: "100%",
+    metricLabel: "on messy real-style test tickets, up from 50%",
+    Icon: Bot,
+  },
+  {
+    number: "02",
     title: "Internal Developer Platform",
     category: "Developer Experience / IDP",
     description:
@@ -31,7 +50,7 @@ const projects = [
     Icon: Boxes,
   },
   {
-    number: "02",
+    number: "03",
     title: "Golden Path Kubernetes Platform",
     category: "Kubernetes / GitOps",
     description:
@@ -50,7 +69,7 @@ const projects = [
     Icon: GitBranch,
   },
   {
-    number: "03",
+    number: "04",
     title: "Reliability & Automated Remediation Platform",
     category: "SRE / Observability",
     description:
@@ -142,9 +161,9 @@ export default function Projects() {
             className="flex flex-col justify-end lg:pb-2"
           >
             <p className="max-w-[650px] text-[17px] leading-[1.7] text-[#666666] dark:text-[#A4ADA4] sm:text-[19px]">
-              I design and operate the systems behind modern engineering
-              organizations — from internal developer platforms and Kubernetes
-              infrastructure to observability, reliability and automated
+              Customer-facing AI work, backed by the platform engineering that
+              keeps it running — from AI agents built with customers to
+              Kubernetes infrastructure, observability and automated
               operations.
             </p>
 
@@ -200,14 +219,14 @@ export default function Projects() {
         >
           <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_auto] md:items-end">
             <p className="max-w-[720px] font-[var(--font-display)] text-[clamp(28px,4vw,52px)] leading-[1.02] tracking-[-0.04em]">
-              Building infrastructure that makes engineers{" "}
+              From the first customer call{" "}
               <span className="text-[#625DE2] dark:text-[#B7FF3C]">
-                faster, safer and more reliable.
+                to AI running in production.
               </span>
             </p>
 
             <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#777873] dark:text-[#899289]">
-              Platform Engineering
+              Forward Deployed Engineering
             </div>
           </div>
         </motion.div>
