@@ -10,4 +10,9 @@ export const site = {
   cv: "/cv/UFEDO-AUDU-CV.pdf",
   caseStudy: "/work/telecom-ticket-triage",
   repo: "https://github.com/Audu25/telecom-ticket-triage-agent",
+  // Paste your scheduling link, e.g. "https://calendly.com/your-name/30min".
+  // While this is empty, the "Book a call" buttons and calendar stay hidden.
+  calendly: "",
 };
+
+export const hasBooking = site.calendly.startsWith("https://calendly.com/");

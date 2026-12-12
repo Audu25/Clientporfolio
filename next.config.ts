@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The chat route reads this file at run time, so it must be deployed with it.
+  outputFileTracingIncludes: {
+    "/api/chat": ["./data/profile.md"],
+  },
 };
 
 export default nextConfig;

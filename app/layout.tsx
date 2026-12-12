@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Inter, Oswald } from "next/font/google";
+import ChatLauncher from "@/components/ChatLauncher";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import { readProfile } from "@/lib/profile";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -50,6 +52,7 @@ export default function RootLayout({
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        {readProfile().live && <ChatLauncher />}
       </body>
     </html>
   );

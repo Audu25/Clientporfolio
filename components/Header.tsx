@@ -1,6 +1,6 @@
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
-import { site } from "@/lib/site";
+import { hasBooking, site } from "@/lib/site";
 
 const links = [
   { label: "Work", href: "/#work" },
@@ -26,7 +26,14 @@ export default function Header() {
             </Link>
           ))}
         </nav>
-        <ThemeToggle />
+        <div className="flex items-center gap-1">
+          {hasBooking && (
+            <a href={site.calendly} className="btn btn-primary px-4!" target="_blank" rel="noopener noreferrer">
+              Book a call
+            </a>
+          )}
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );
