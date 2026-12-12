@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# private notes and chat exports (the public CV in public/cv stays tracked)
+/*.pdf
+/private/
