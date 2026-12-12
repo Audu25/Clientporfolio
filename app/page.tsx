@@ -1,29 +1,232 @@
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import About from '@/components/About';
-import HeroAboutTransition from "@/components/HeroAboutTransition";
-import Projects from "@/components/Projects";
-import Services from "@/components/Services";
-import Testimonials from "@/components/Testimonials";
-import CTA from '@/components/CTA'
-import Footer from "@/components/Footer";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import ContactButtons from "@/components/ContactButtons";
+import HelloBubble from "@/components/HelloBubble";
+import { site } from "@/lib/site";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const proof = [
+  { figure: "30%", text: "less time spent on targeted tasks with AI tools and automations at HelloFresh" },
+  { figure: "75%", text: "active adoption within 8 weeks of launch at HelloFresh" },
+  { figure: "70%", text: "active adoption within 6 weeks of launch at Comcast" },
+];
+
+const roles = [
+  {
+    company: "Comcast",
+    title: "Forward Deployed Engineer",
+    dates: "Oct 2025 – present",
+    points: [
+      "Partner with customer care, field operations and network support teams to scope projects with agreed success metrics.",
+      "Built and shipped AI agents and automations from prototype to production, reducing time spent on targeted tasks by 25%.",
+      "Integrated them with ticketing, CRM and network data systems through APIs and cloud services.",
+      "Ran discovery workshops, demos and onboarding, reaching 70% active adoption within 6 weeks of launch.",
+      "Own production support, reviewing 500 AI outputs a week alongside monitoring, incident response and postmortems.",
+    ],
+  },
+  {
+    company: "HelloFresh",
+    title: "Forward Deployed Engineer",
+    dates: "Nov 2024 – Oct 2025",
+    points: [
+      "Partnered with operations, supply chain and customer care teams to scope projects with agreed success metrics.",
+      "Built and shipped AI-powered tools and automations, reducing time spent on targeted tasks by 30%.",
+      "Led demos and onboarding, reaching 75% active adoption within 8 weeks of launch.",
+      "Turned feedback from business stakeholders into product requirements.",
+      "Owned production support for deployed solutions, cutting repeat incidents by 20%.",
+    ],
+  },
+  {
+    company: "eHealth4everyone",
+    title: "AI Engineer",
+    dates: "Jan 2019 – Aug 2023",
+    points: [
+      "Worked with public health programme teams to turn raw field data into AI and machine learning tools.",
+      "Automated data collection, cleaning and labelling in Python, cutting training data preparation time by 40%.",
+      "Trained and tested models against real field data, lifting accuracy by 15% before each release.",
+      "Deployed models as Docker-based APIs on AWS, feeding programme apps relied on by 2,000 people.",
+      "Monitored models for accuracy loss and drift, explained results to health teams and mentored junior engineers.",
+    ],
+  },
+];
+
+const steps = [
+  {
+    name: "Discover",
+    text: "Sit with the people doing the work. Follow one real case end to end and find the step that costs the most.",
+    output: "A one-page brief: problem, current process, baseline.",
+  },
+  {
+    name: "Scope",
+    text: "Agree what success means in numbers, what is in the first version and what is deliberately left out.",
+    output: "Success metrics and an out-of-scope list.",
+  },
+  {
+    name: "Build",
+    text: "Make the smallest version that can be tested, then feed it the messiest input I can find.",
+    output: "A working demo and a test set of hard cases.",
+  },
+  {
+    name: "Ship",
+    text: "Put it in front of users with a human fallback for anything the system is unsure about.",
+    output: "A release, a runbook and a way to roll back.",
+  },
+  {
+    name: "Measure",
+    text: "Compare against the baseline, read the failures one by one and decide what to fix next.",
+    output: "Results against the agreed metrics, including misses.",
+  },
+];
+
+const skills = [
+  ["Customer and delivery", "Discovery and scoping, success metrics, rapid prototyping, demos, stakeholder partnering, incident command, blameless postmortems"],
+  ["AI and data", "Python, SQL, scikit-learn, pandas, LLM integration (OpenAI APIs), RAG, vector databases, AWS SageMaker, Apache Airflow, Kubeflow"],
+  ["Apps and APIs", "Zendesk, Jira, Streamlit, REST APIs, gRPC, Node.js"],
+  ["Cloud and containers", "AWS, Azure, GCP, Kubernetes, Docker, Helm, Kustomize, Terraform, CloudFormation, Pulumi, Ansible"],
+  ["CI/CD", "GitHub Actions, GitLab CI/CD, Jenkins, Argo CD, FluxCD"],
+  ["Observability and security", "Prometheus, Grafana, Datadog, ELK, OpenTelemetry, SLOs, Vault, OPA, RBAC"],
+];
+
 export default function Home() {
   return (
     <>
-      <Navbar />
-       <Hero/>
+      <section className="wrap grid items-center gap-12 py-12 sm:py-20 md:grid-cols-[1.7fr_1fr]">
+        <div>
+          <p className="text-muted">{site.name}, London</p>
+          <h1 className="mt-3 font-display text-5xl font-medium uppercase leading-[1.05] sm:text-6xl lg:text-7xl">
+            Forward Deployed <span className="block text-accent">AI Engineer</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-lg">
+            I turn messy customer problems into working AI, with 7 years of building and shipping AI
+            and data solutions across telecoms, food delivery and digital health.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={site.caseStudy} className="btn btn-primary">
+              Read the case study
+            </Link>
+            <ContactButtons />
+          </div>
+        </div>
+        <div className="relative mx-auto w-full max-w-[320px]">
+          <Image
+            src="/images/portrait.jpg"
+            alt="Portrait of Ufedo Audu"
+            width={880}
+            height={1320}
+            sizes="(max-width: 768px) 320px, 340px"
+            loading="eager"
+            fetchPriority="high"
+            className="aspect-[4/5] w-full rounded-[17px] object-cover"
+          />
+          <HelloBubble />
+        </div>
+      </section>
 
- <HeroAboutTransition />
+      <section aria-label="Key results" className="border-y border-line bg-panel">
+        <dl className="wrap grid gap-8 py-10 sm:grid-cols-3">
+          {proof.map((item) => (
+            <div key={item.figure} className="flex flex-col-reverse justify-end">
+              <dt className="mt-1 text-sm text-muted">{item.text}</dt>
+              <dd className="font-display text-5xl text-accent">{item.figure}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-       <About/>
-       <Projects/>
-       <Services/>
-       <Testimonials/>
-       <CTA/>
-       <Footer/>
-    
+      <section id="work" className="wrap py-20">
+        <h2 className="h2">Selected work</h2>
+        <article className="mt-10 grid gap-8 rounded-[17px] border border-line bg-panel p-6 sm:p-10 lg:grid-cols-[1.3fr_1fr]">
+          <div>
+            <p className="text-sm text-muted">Simulated customer engagement, synthetic data</p>
+            <h3 className="mt-2 font-display text-3xl uppercase sm:text-4xl">
+              Telecom Ticket Triage Agent
+            </h3>
+            <p className="mt-4">
+              A support team read about 5,000 tickets a day by hand, so outages waited behind
+              password resets. The agent sorts each ticket, flags outages as urgent, routes it,
+              drafts a reply and passes unsure cases to a person.
+            </p>
+            <p className="mt-4 text-muted">
+              The first model scored 100% on clean data and got 2 of 4 messy tickets right.
+              Fixing that was the real work.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href={site.caseStudy} className="btn btn-primary">
+                Read the case study
+              </Link>
+              <a href={site.repo} className="btn" target="_blank" rel="noopener noreferrer">
+                View the code
+              </a>
+            </div>
+          </div>
+          <Image
+            src="/images/triage/outage-demo.webp"
+            alt="The demo marking a ticket about a street-wide internet failure as an urgent outage and routing it to Network Operations"
+            width={747}
+            height={802}
+            sizes="(max-width: 1024px) 90vw, 440px"
+            className="h-auto w-full self-center rounded-xl border border-line bg-white"
+          />
+        </article>
+      </section>
 
-    
+      <section id="experience" className="border-t border-line">
+        <div className="wrap py-20">
+          <h2 className="h2">Experience</h2>
+          <p className="mt-5 max-w-2xl text-muted">
+            From discovery with the people doing the work to rollout, adoption and live support.
+          </p>
+          <ol className="mt-10">
+            {roles.map((role) => (
+              <li key={role.company} className="grid gap-4 border-t border-line py-8 md:grid-cols-[1fr_2fr]">
+                <div>
+                  <h3 className="font-display text-2xl uppercase">{role.company}</h3>
+                  <p className="font-medium">{role.title}</p>
+                  <p className="text-sm text-muted">{role.dates}</p>
+                </div>
+                <ul className="list-disc space-y-2 pl-5 marker:text-accent">
+                  {role.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+          <p className="border-t border-line pt-8 text-sm text-muted">
+            MSc Information Technology, University of Derby · BTech Mathematics &amp; Statistics,
+            FUT Minna · Certified Kubernetes Administrator · AWS Solutions Architect Associate
+          </p>
+        </div>
+      </section>
+
+      <section id="how-i-work" className="border-t border-line bg-panel">
+        <div className="wrap py-20">
+          <h2 className="h2">How I work</h2>
+          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
+            {steps.map((step, index) => (
+              <li key={step.name} className="flex flex-col border-t-[3px] border-accent pt-4">
+                <h3 className="font-display text-2xl uppercase">
+                  {index + 1}. {step.name}
+                </h3>
+                <p className="mt-3 text-sm">{step.text}</p>
+                <p className="mt-4 text-sm text-muted">
+                  <span className="font-semibold">Output:</span> {step.output}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <dl className="mt-16 grid gap-6 sm:grid-cols-2">
+            {skills.map(([group, list]) => (
+              <div key={group} className="border-t border-line pt-4">
+                <dt className="font-semibold">{group}</dt>
+                <dd className="mt-1 text-sm text-muted">{list}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
     </>
   );
 }

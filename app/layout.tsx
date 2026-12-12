@@ -1,63 +1,55 @@
 import type { Metadata } from "next";
 import { Inter, Oswald } from "next/font/google";
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
+import { site } from "@/lib/site";
 import "./globals.css";
 
-const displayFont = Oswald({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const oswald = Oswald({ variable: "--font-oswald", subsets: ["latin"] });
 
-const sansFont = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
+const title = `${site.name} — ${site.role}`;
 
 export const metadata: Metadata = {
-  title: "Ufedo Audu — Forward Deployed AI Engineer",
-  description:
-    "Ufedo Audu — Forward Deployed AI Engineer working with customers to turn messy real-world problems into AI solutions running in production.",
+  metadataBase: new URL(site.url),
+  title: { default: title, template: `%s — ${site.name}` },
+  description: site.description,
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    locale: "en_GB",
+    title,
+    description: site.description,
+  },
+  twitter: { card: "summary_large_image" },
 };
+
+// Applies the saved theme before first paint, so dark mode does not flash.
+const themeScript = `try{if(localStorage.getItem("ufedo-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en-GB"
+      className={`${inter.variable} ${oswald.variable}`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function () {
-                try {
-                  var theme = localStorage.getItem("ufedo-theme");
-
-                  if (theme === "dark") {
-                    document.documentElement.classList.add("dark");
-                    document.documentElement.style.colorScheme = "dark";
-                  } else {
-                    document.documentElement.classList.remove("dark");
-                    document.documentElement.style.colorScheme = "light";
-                  }
-                } catch (error) {
-                  document.documentElement.classList.remove("dark");
-                  document.documentElement.style.colorScheme = "light";
-                }
-              })();
-            `,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-
-      <body
-        className={`${displayFont.variable} ${sansFont.variable} antialiased`}
-      >
-        {children}
+      <body className="font-sans antialiased">
+        <a
+          href="#main"
+          className="btn sr-only bg-bg focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50"
+        >
+          Skip to content
+        </a>
+        <Header />
+        <main id="main">{children}</main>
+        <Footer />
       </body>
     </html>
   );
