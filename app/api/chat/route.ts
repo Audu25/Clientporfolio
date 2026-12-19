@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { MAX_HISTORY, MAX_MESSAGE_CHARS, MAX_QUESTIONS_PER_DAY } from "@/lib/chat-limits";
 import { readProfile } from "@/lib/profile";
+import { clientIp, isSameOrigin } from "@/lib/request";
 import { hasBooking, site } from "@/lib/site";
 
 export const maxDuration = 30;
@@ -75,11 +76,7 @@ export async function POST(request: Request) {
   const { facts, live } = readProfile();
   if (!live || !process.env.ANTHROPIC_API_KEY) return fail(503, unavailable);
 
-  // Stops other websites using this endpoint from their visitors' browsers.
-  const origin = request.headers.get("origin");
-  if (!origin || URL.parse(origin)?.host !== request.headers.get("host")) {
-    return fail(403, unavailable);
-  }
+  if (!isSameOrigin(request)) return fail(403, unavailable);
 
   const text = await request.text();
   if (text.length > 50_000) return fail(413, "That message is too long.");
@@ -92,8 +89,7 @@ export async function POST(request: Request) {
   const messages = parseMessages(body);
   if (!messages) return fail(400, `Please keep messages under ${MAX_MESSAGE_CHARS} characters.`);
 
-  // Vercel sets x-forwarded-for itself, so a visitor cannot choose this value there.
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  const ip = clientIp(request.headers);
   const cookieCount = Number(/(?:^|;\s*)chat_count=(\d+)/.exec(request.headers.get("cookie") ?? "")?.[1] ?? 0);
   if (overLimit(ip, cookieCount)) {
     return fail(429, `You've reached today's message limit. Please email ${site.email}.`);

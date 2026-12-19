@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import ContactButtons from "@/components/ContactButtons";
 import HelloBubble from "@/components/HelloBubble";
+import Reviews from "@/components/Reviews";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -171,6 +172,8 @@ export default function Home() {
           />
         </article>
       </section>
+
+      <Reviews />
 
       <section id="experience" className="border-t border-line">
         <div className="wrap py-20">

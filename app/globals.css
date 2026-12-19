@@ -74,6 +74,11 @@ body {
     @apply font-display text-4xl font-medium uppercase leading-none sm:text-5xl;
   }
 
+  /* 16px text stops iOS zooming in on focus. */
+  .field {
+    @apply mt-1 block min-h-11 w-full rounded-xl border border-fg/40 bg-bg px-4 py-2 text-base font-normal;
+  }
+
   .link {
     @apply font-semibold text-accent underline underline-offset-4;
   }
