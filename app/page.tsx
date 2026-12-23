@@ -177,8 +177,7 @@ export default function Home() {
           </article>
 
           <article className="rounded-[17px] border border-line bg-panel p-6 sm:p-10">
-            <p className="text-sm text-muted">My own product, built on the Claude API</p>
-            <h3 className="mt-2 font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
+            <h3 className="font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
               Ask about Ufedo
             </h3>
             <p className="mt-4 max-w-3xl">
