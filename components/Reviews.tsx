@@ -1,9 +1,10 @@
 import ReviewForm from "@/components/ReviewForm";
 import Stars from "@/components/Stars";
-import { getPublicReviews, hasStorage } from "@/lib/reviews";
+import { getPublicReviews, hasStorage, MIN_REVIEWS_TO_SHOW } from "@/lib/reviews";
 
 export default async function Reviews() {
   const reviews = await getPublicReviews();
+  if (reviews.length < MIN_REVIEWS_TO_SHOW) return null;
   const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
 
   return (
@@ -12,7 +13,7 @@ export default async function Reviews() {
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <h2 className="h2">Client reviews</h2>
-            {reviews.length > 0 && (
+            {(
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <Stars rating={average} />
                 <p>
@@ -28,11 +29,7 @@ export default async function Reviews() {
           {hasStorage && <ReviewForm />}
         </div>
 
-        {reviews.length === 0 ? (
-          <p className="mt-8 text-muted">
-            {hasStorage ? "Worked with me? Be the first to leave a review." : "No reviews to show yet."}
-          </p>
-        ) : (
+        {(
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {reviews.map((review) => (
               <li key={review.id} className="flex flex-col rounded-[17px] border border-line bg-panel p-6">

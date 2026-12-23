@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import ContactButtons from "@/components/ContactButtons";
-import HelloBubble from "@/components/HelloBubble";
 import Reviews from "@/components/Reviews";
+import { baseline, llm } from "@/lib/triage-eval";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const proof = [
-  { figure: "30%", text: "less time spent on targeted tasks with AI tools and automations at HelloFresh" },
-  { figure: "75%", text: "active adoption within 8 weeks of launch at HelloFresh" },
+  { figure: "25%", text: "less time spent on targeted tasks with AI agents and automations at Comcast" },
   { figure: "70%", text: "active adoption within 6 weeks of launch at Comcast" },
+  { figure: "30%", text: "less time spent on targeted tasks with AI tools and automations at HelloFresh" },
 ];
 
 const roles = [
@@ -81,13 +81,15 @@ const steps = [
   },
 ];
 
+// TODO(Ufedo): I trimmed the cloud, CI/CD and observability lists to the core tools implied by your
+// certifications and CV. Add or remove tools so every item is one you are happy to be interviewed on.
 const skills = [
+  ["LLM and agents", "Claude API, tool use, agents, structured outputs, RAG, prompt caching, evals, human-in-the-loop fallbacks"],
   ["Customer and delivery", "Discovery and scoping, success metrics, rapid prototyping, demos, stakeholder partnering, incident command, blameless postmortems"],
-  ["AI and data", "Python, SQL, scikit-learn, pandas, LLM integration (OpenAI APIs), RAG, vector databases, AWS SageMaker, Apache Airflow, Kubeflow"],
-  ["Apps and APIs", "Zendesk, Jira, Streamlit, REST APIs, gRPC, Node.js"],
-  ["Cloud and containers", "AWS, Azure, GCP, Kubernetes, Docker, Helm, Kustomize, Terraform, CloudFormation, Pulumi, Ansible"],
-  ["CI/CD", "GitHub Actions, GitLab CI/CD, Jenkins, Argo CD, FluxCD"],
-  ["Observability and security", "Prometheus, Grafana, Datadog, ELK, OpenTelemetry, SLOs, Vault, OPA, RBAC"],
+  ["AI and data", "Python, SQL, scikit-learn, pandas, vector databases, AWS SageMaker, Apache Airflow"],
+  ["Apps and APIs", "TypeScript, Next.js, Node.js, REST APIs, Zendesk, Jira, Streamlit"],
+  ["Cloud and delivery", "AWS, Azure, Docker, Kubernetes, Terraform, GitHub Actions"],
+  ["Observability", "Prometheus, Grafana, OpenTelemetry, SLOs"],
 ];
 
 export default function Home() {
@@ -121,7 +123,6 @@ export default function Home() {
             fetchPriority="high"
             className="aspect-[4/5] w-full rounded-[17px] object-cover"
           />
-          <HelloBubble />
         </div>
       </section>
 
@@ -138,39 +139,60 @@ export default function Home() {
 
       <section id="work" className="wrap py-20">
         <h2 className="h2">Selected work</h2>
-        <article className="mt-10 grid gap-8 rounded-[17px] border border-line bg-panel p-6 sm:p-10 lg:grid-cols-[1.3fr_1fr]">
-          <div>
-            <p className="text-sm text-muted">Simulated customer engagement, synthetic data</p>
-            <h3 className="mt-2 font-display text-3xl uppercase sm:text-4xl">
-              Telecom Ticket Triage Agent
+        <div className="mt-10 grid gap-8">
+          <article className="grid gap-8 rounded-[17px] border border-line bg-panel p-6 sm:p-10 lg:grid-cols-[1.3fr_1fr]">
+            <div>
+              <p className="text-sm text-muted">Simulated customer engagement, synthetic data</p>
+              <h3 className="mt-2 font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
+                Telecom Ticket Triage Agent
+              </h3>
+              <p className="mt-4">
+                A support team read about 5,000 tickets a day by hand, so outages waited behind
+                password resets. A Claude agent with tool use searches a knowledge base, classifies
+                and prioritises each ticket, drafts a grounded reply and passes unsure cases to a
+                person.
+              </p>
+              <p className="mt-4 text-muted">
+                {llm
+                  ? `On a fixed set of ${baseline.tickets} hard tickets it scored ${llm.accuracy_pct}% against ${baseline.accuracy_pct}% for the original classifier.`
+                  : `Tested against a fixed set of ${baseline.tickets} hard tickets, with the original classifier kept as the baseline (${baseline.accuracy_pct}% accuracy). Includes a live demo.`}
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link href={site.caseStudy} className="btn btn-primary">
+                  Try it and read the case study
+                </Link>
+                <a href={site.repo} className="btn" target="_blank" rel="noopener noreferrer">
+                  View the code
+                </a>
+              </div>
+            </div>
+            <Image
+              src="/images/triage/outage-demo.webp"
+              alt="The original version 1 demo marking a ticket about a street-wide internet failure as an urgent outage and routing it to Network Operations"
+              width={747}
+              height={802}
+              sizes="(max-width: 1024px) 90vw, 440px"
+              className="h-auto w-full self-center rounded-xl border border-line bg-white"
+            />
+          </article>
+
+          <article className="rounded-[17px] border border-line bg-panel p-6 sm:p-10">
+            <p className="text-sm text-muted">My own product, built on the Claude API</p>
+            <h3 className="mt-2 font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
+              Ask about Ufedo
             </h3>
-            <p className="mt-4">
-              A support team read about 5,000 tickets a day by hand, so outages waited behind
-              password resets. The agent sorts each ticket, flags outages as urgent, routes it,
-              drafts a reply and passes unsure cases to a person.
+            <p className="mt-4 max-w-3xl">
+              An assistant that answers recruiter questions only from a facts file I approve, says
+              &ldquo;I don&apos;t know&rdquo; instead of guessing, streams its replies and is held
+              in check by rate limits, a daily cap and prompt caching.
             </p>
-            <p className="mt-4 text-muted">
-              The first model scored 100% on clean data and got 2 of 4 messy tickets right.
-              Fixing that was the real work.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href={site.caseStudy} className="btn btn-primary">
+            <div className="mt-7">
+              <Link href={site.askStudy} className="btn btn-primary">
                 Read the case study
               </Link>
-              <a href={site.repo} className="btn" target="_blank" rel="noopener noreferrer">
-                View the code
-              </a>
             </div>
-          </div>
-          <Image
-            src="/images/triage/outage-demo.webp"
-            alt="The demo marking a ticket about a street-wide internet failure as an urgent outage and routing it to Network Operations"
-            width={747}
-            height={802}
-            sizes="(max-width: 1024px) 90vw, 440px"
-            className="h-auto w-full self-center rounded-xl border border-line bg-white"
-          />
-        </article>
+          </article>
+        </div>
       </section>
 
       <Reviews />
@@ -185,7 +207,7 @@ export default function Home() {
             {roles.map((role) => (
               <li key={role.company} className="grid gap-4 border-t border-line py-8 md:grid-cols-[1fr_2fr]">
                 <div>
-                  <h3 className="font-display text-2xl uppercase">{role.company}</h3>
+                  <h3 className="h3">{role.company}</h3>
                   <p className="font-medium">{role.title}</p>
                   <p className="text-sm text-muted">{role.dates}</p>
                 </div>
@@ -210,7 +232,7 @@ export default function Home() {
           <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
             {steps.map((step, index) => (
               <li key={step.name} className="flex flex-col border-t-[3px] border-accent pt-4">
-                <h3 className="font-display text-2xl uppercase">
+                <h3 className="h3">
                   {index + 1}. {step.name}
                 </h3>
                 <p className="mt-3 text-sm">{step.text}</p>
@@ -220,7 +242,8 @@ export default function Home() {
               </li>
             ))}
           </ol>
-          <dl className="mt-16 grid gap-6 sm:grid-cols-2">
+          <h3 className="h3 mt-16">Skills</h3>
+          <dl className="mt-6 grid gap-6 sm:grid-cols-2">
             {skills.map(([group, list]) => (
               <div key={group} className="border-t border-line pt-4">
                 <dt className="font-semibold">{group}</dt>

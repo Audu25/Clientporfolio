@@ -83,3 +83,10 @@ body {
     @apply font-semibold text-accent underline underline-offset-4;
   }
 }
+
+@layer components {
+  /* Sub-headings: experience roles, steps, case study cards. */
+  .h3 {
+    @apply font-display text-2xl font-medium uppercase leading-tight;
+  }
+}

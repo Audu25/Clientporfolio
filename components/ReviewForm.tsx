@@ -1,13 +1,16 @@
 "use client";
 
 import { Star, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MAX_EMAIL_CHARS, MAX_FIELD_CHARS, MAX_REVIEW_CHARS, MIN_REVIEW_CHARS } from "@/lib/review-limits";
 
 const THANKS = "Thanks. Your review will appear once Ufedo has approved it.";
 
-export default function ReviewForm() {
+export default function ReviewForm({ autoOpen = false }: { autoOpen?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (autoOpen) dialog.current?.showModal();
+  }, [autoOpen]);
   const [rating, setRating] = useState(0);
   const [text, setText] = useState("");
   const [error, setError] = useState("");

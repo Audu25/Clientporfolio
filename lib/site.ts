@@ -9,6 +9,7 @@ export const site = {
   github: "https://github.com/Audu25",
   cv: "/cv/UFEDO-AUDU-CV.pdf",
   caseStudy: "/work/telecom-ticket-triage",
+  askStudy: "/work/ask-about-ufedo",
   repo: "https://github.com/Audu25/telecom-ticket-triage-agent",
   // Paste your scheduling link, e.g. "https://calendly.com/your-name/30min".
   // While this is empty, the "Book a call" buttons and calendar stay hidden.

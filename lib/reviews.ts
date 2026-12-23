@@ -32,6 +32,9 @@ const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TO
 
 export const hasStorage = Boolean(url && token);
 
+// The reviews section and its nav link stay hidden until this many reviews are approved.
+export const MIN_REVIEWS_TO_SHOW = 2;
+
 type Command = (string | number)[];
 type Reply = { result?: unknown; error?: string };
 

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
+import { getPublicReviews, MIN_REVIEWS_TO_SHOW } from "@/lib/reviews";
 import { hasBooking, site } from "@/lib/site";
 
-const links = [
+const allLinks = [
   { label: "Work", href: "/#work" },
   { label: "Reviews", href: "/#reviews" },
   { label: "Experience", href: "/#experience" },
@@ -10,7 +11,9 @@ const links = [
   { label: "Contact", href: "#contact" },
 ];
 
-export default function Header() {
+export default async function Header() {
+  const showReviews = (await getPublicReviews()).length >= MIN_REVIEWS_TO_SHOW;
+  const links = allLinks.filter((link) => showReviews || link.label !== "Reviews");
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur">
       <div className="wrap flex flex-wrap items-center justify-between gap-x-4 py-2">
