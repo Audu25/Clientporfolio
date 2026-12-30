@@ -194,14 +194,39 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            <Image
-              src="/images/triage/outage-demo.webp"
-              alt="The original version 1 demo marking a ticket about a street-wide internet failure as an urgent outage and routing it to Network Operations"
-              width={747}
-              height={802}
-              sizes="(max-width: 1024px) 90vw, 440px"
-              className="h-auto w-full self-center rounded-xl border border-line bg-white"
-            />
+            <figure className="self-center">
+              <Image
+                src="/images/triage/console-preview.svg"
+                alt="Dark operations console showing triage KPIs, decisions by category, evaluation results and an audit trail. Labelled local demo, synthetic load."
+                width={1600}
+                height={1000}
+                sizes="(max-width: 1024px) 90vw, 560px"
+                className="h-auto w-full rounded-xl border border-line"
+              />
+              <figcaption className="mt-3 text-sm text-muted">
+                Operations console running locally against synthetic demo load (120 seeded
+                tickets, simulated ISP). Not production traffic.{" "}
+                <span className="font-semibold uppercase tracking-wide">
+                  Local demo · synthetic load
+                </span>
+              </figcaption>
+              <div className="mt-5 rounded-xl border border-line bg-bg p-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  Observability — Prometheus → Grafana
+                </p>
+                <p className="mt-2 text-sm">
+                  <code>triage_requests_total</code>, <code>triage_human_handoffs_total</code>,{" "}
+                  <code>triage_review_queue_depth</code>, <code>triage_latency_seconds</code>,{" "}
+                  <code>triage_cost_usd_total</code>, <code>triage_guard_triggers_total</code>
+                </p>
+                <p className="mt-2 text-sm text-muted">
+                  Handoff rate is the early-warning signal; false urgents are tracked as a budget
+                  (15 in eval) so Network Operations keeps trusting the urgent flag; cost and
+                  latency are attached per ticket. OpenTelemetry tracing and SLOs complete the
+                  picture in the case study.
+                </p>
+              </div>
+            </figure>
           </article>
 
           <article className="rounded-[17px] border border-line bg-panel p-6 sm:p-10">
