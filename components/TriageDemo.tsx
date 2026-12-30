@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MAX_TICKET_CHARS } from "@/lib/triage-limits";
 
 type Result = {
+  provider?: "claude" | "offline-baseline";
   category: string;
   priority: "urgent" | "normal";
   confidence: number;
@@ -55,8 +56,10 @@ export default function TriageDemo() {
     <div className="rounded-[17px] border border-line bg-panel p-5 sm:p-7">
       <h2 className="h3">Try it</h2>
       <p className="mt-2 text-sm text-muted">
-        Type a support ticket for a fictional internet provider. The live Claude agent sorts it,
-        looks up its knowledge base and drafts a reply. Limit: a few tickets a day per visitor.
+        Type a support ticket for a fictional internet provider. It sorts the ticket, applies the
+        deterministic safety guards and drafts a reply. When an Anthropic API key is configured
+        the Claude agent runs; otherwise the offline baseline provider runs — the result says
+        which one you got. Limit: a few tickets a day per visitor.
       </p>
       <form onSubmit={run} className="mt-5">
         <label htmlFor="triage-ticket" className="block text-sm font-semibold">
@@ -91,6 +94,11 @@ export default function TriageDemo() {
         {error && <p className="font-semibold">{error}</p>}
         {result && (
           <div className="rounded-xl border border-line bg-bg p-4">
+            <p className="mb-4 inline-block rounded-full border border-accent px-3 py-1 text-xs font-semibold uppercase tracking-wide">
+              {result.provider === "claude"
+                ? "Claude agent"
+                : "Offline baseline demo — no API key configured"}
+            </p>
             <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
               <Row label="Category" value={result.category} />
               <Row label="Priority" value={result.priority === "urgent" ? "URGENT: jumps the queue" : "Normal"} />
@@ -99,7 +107,7 @@ export default function TriageDemo() {
             </dl>
             {result.human_review && (
               <p className="mt-4 rounded-lg border border-accent p-3 text-sm">
-                The agent is not sure enough, so a person reviews this ticket and the reply stays general.
+                Not sure enough to auto-route, so a person reviews this ticket and the reply stays general. That guard is code, whichever provider classified it.
               </p>
             )}
             <p className="mt-4 text-sm font-semibold">Why</p>

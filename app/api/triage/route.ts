@@ -1,6 +1,6 @@
 import { clientIp, isSameOrigin } from "@/lib/request";
 import { site } from "@/lib/site";
-import { MAX_TICKET_CHARS, MAX_TRIAGES_PER_DAY, triage } from "@/lib/triage";
+import { MAX_TICKET_CHARS, MAX_TRIAGES_PER_DAY, triageWithFallback } from "@/lib/triage";
 
 export const maxDuration = 60;
 
@@ -34,7 +34,9 @@ function fail(status: number, error: string) {
 
 export async function POST(request: Request) {
   const unavailable = `The demo is unavailable right now. Please email ${site.email}.`;
-  if (!process.env.ANTHROPIC_API_KEY) return fail(503, unavailable);
+  // No ANTHROPIC_API_KEY is not an error: triageWithFallback serves the
+  // deterministic offline baseline demo instead. Adding the key in Vercel
+  // upgrades the same endpoint to the Claude agent with no code change.
   if (!isSameOrigin(request)) return fail(403, unavailable);
 
   const text = await request.text();
@@ -56,7 +58,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await triage(ticket.trim(), request.signal);
+    const result = await triageWithFallback(ticket.trim(), request.signal);
     const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
     return Response.json(result, {
       headers: {

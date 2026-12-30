@@ -479,6 +479,28 @@ export default function CaseStudy() {
           height={1000}
           caption="Grafana dashboard (provisioned in the repo) over Prometheus triage_* metrics, previewed from the same local synthetic load. LOCAL DEMO \u00b7 SYNTHETIC LOAD."
         />
+        <h3 className="h3 mt-10">What I watch, and why</h3>
+        <dl className="mt-4 border-t border-line">
+          {[
+            ["triage_human_handoffs_total / triage_requests_total", "Handoff rate — the early-warning signal. A sudden rise means the model, the data or the world changed before accuracy reports catch up."],
+            ["False-urgent rate (15 in the 113-ticket eval)", "A budget, not a footnote: if Network Operations stops trusting the urgent flag, 100% outage recall on paper means nothing in practice."],
+            ["triage_latency_seconds (p50 / p95)", "Routing targets are under 5 minutes for outages and under 15 for everything else; latency is measured per ticket, per provider."],
+            ["triage_cost_usd_total", "Per-ticket unit economics, so the Claude-versus-baseline decision is made with numbers: the baseline is $0 and about 1 ms; Claude is not yet scored."],
+            ["triage_guard_triggers_total, triage_provider_errors_total, triage_pii_redacted_total", "Guard interventions, provider failures and redactions are first-class metrics — every failure path ends at a human, and that should be visible, not silent."],
+            ["triage_review_queue_depth", "Queue depth against the 8-agent team: coverage is only useful if the human queue it creates is staffable."],
+          ].map(([metric, why]) => (
+            <div key={metric} className="grid gap-1 border-b border-line py-3 sm:grid-cols-2">
+              <dt><code className="text-sm">{metric}</code></dt>
+              <dd className="text-sm text-muted">{why}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-sm text-muted">
+          OpenTelemetry traces tie a single ticket across webhook, redaction, provider, guards
+          and routing; SLOs are set on outage time-to-route and handoff rate, with rollback to
+          assisted mode if either breaches. Dashboard numbers above are from the local seeded
+          run — synthetic load, not production traffic.
+        </p>
       </Section>
 
       <Section heading="Rollout: shadow, assisted, auto-route">
