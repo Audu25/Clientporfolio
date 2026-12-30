@@ -17,7 +17,7 @@ export default async function Image() {
           <div style={{ fontSize: 32, color: "#5f5f5f" }}>{`${site.name}, London`}</div>
           <div style={{ fontSize: 76, lineHeight: 1.1, marginTop: 20 }}>Forward Deployed</div>
           <div style={{ fontSize: 76, lineHeight: 1.1, color: "#625de2" }}>AI Engineer</div>
-          <div style={{ fontSize: 30, marginTop: 32 }}>Messy customer problems into working AI.</div>
+          <div style={{ fontSize: 30, lineHeight: 1.4, marginTop: 32 }}>{site.pitch}</div>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`data:image/jpeg;base64,${portrait}`} alt="" width={340} height={460} style={{ objectFit: "cover", borderRadius: 24 }} />

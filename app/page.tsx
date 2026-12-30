@@ -1,25 +1,36 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import FlowDiagram from "@/components/FlowDiagram";
+import RepoProof from "@/components/RepoProof";
 import Reviews from "@/components/Reviews";
-import { baseline, llm } from "@/lib/triage-eval";
+import { customerStory, isComplete } from "@/lib/customer-story";
+import { askFlow, platformFlow } from "@/lib/flows";
+import { readProfile } from "@/lib/profile";
+import { askProof, platformProof, triageProof } from "@/lib/proof";
+import { headlineRun, headlineStats, llm } from "@/lib/triage-eval";
 import { notes } from "@/lib/notes";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const proof = [
+  // TODO(Ufedo): for each figure, add how it was measured: what "before" was, over what period, and
+  // who measured it. For 70%, also say what counted as an active user. Then add it to `context`.
   {
     figure: "25%",
-    text: "less time on targeted tasks at Comcast, across customer care, field operations and network support workflows",
+    text: "less time on targeted tasks, with AI agents and automations in production",
+    context: "Comcast, role began Oct 2025",
   },
   {
     figure: "70%",
-    text: "active adoption within 6 weeks of launch at Comcast, after discovery workshops, demos and onboarding",
+    text: "active adoption within 6 weeks of launch",
+    context: "Comcast, role began Oct 2025",
   },
   {
     figure: "30%",
-    text: "less time on targeted tasks at HelloFresh, across operations, supply chain and customer care workflows",
+    text: "less time on targeted tasks, with AI tools and automations in production",
+    context: "HelloFresh, Nov 2024 – Oct 2025",
   },
 ];
 
@@ -29,11 +40,9 @@ const roles = [
     title: "Forward Deployed Engineer",
     dates: "Oct 2025 – present",
     points: [
-      "Partner with customer care, field operations and network support teams to scope projects with agreed success metrics.",
-      "Built and shipped AI agents and automations from prototype to production, reducing time spent on targeted tasks by 25%.",
-      "Integrated them with ticketing, CRM and network data systems through APIs and cloud services.",
-      "Ran discovery workshops, demos and onboarding, reaching 70% active adoption within 6 weeks of launch.",
-      "Own production support, reviewing 500 AI outputs a week alongside monitoring, incident response and postmortems.",
+      "Cut time on targeted tasks by 25% with AI agents and automations, taken from prototype to production and connected to ticketing, CRM and network data systems.",
+      "Reached 70% active adoption within 6 weeks of launch, through discovery workshops, demos and onboarding with customer care, field operations and network support.",
+      "Own production support: 500 AI outputs reviewed a week, plus monitoring, incident response and blameless postmortems.",
     ],
   },
   {
@@ -41,11 +50,9 @@ const roles = [
     title: "Forward Deployed Engineer",
     dates: "Nov 2024 – Oct 2025",
     points: [
-      "Partnered with operations, supply chain and customer care teams to scope projects with agreed success metrics.",
-      "Built and shipped AI-powered tools and automations, reducing time spent on targeted tasks by 30%.",
-      "Led demos and onboarding, reaching 75% active adoption within 8 weeks of launch.",
-      "Turned feedback from business stakeholders into product requirements.",
-      "Owned production support for deployed solutions, cutting repeat incidents by 20%.",
+      "Saved 30% of the time spent on targeted tasks, with AI tools for operations, supply chain and customer care, connected to internal systems through APIs and AWS.",
+      "Took active adoption to 75% within 8 weeks of launch by leading demos and onboarding, then acting on the feedback.",
+      "Reduced repeat incidents by 20% while owning production support for the tools I shipped.",
     ],
   },
   {
@@ -53,11 +60,9 @@ const roles = [
     title: "AI Engineer",
     dates: "Jan 2019 – Aug 2023",
     points: [
-      "Worked with public health programme teams to turn raw field data into AI and machine learning tools.",
-      "Automated data collection, cleaning and labelling in Python, cutting training data preparation time by 40%.",
-      "Trained and tested models against real field data, lifting accuracy by 15% before each release.",
-      "Deployed models as Docker-based APIs on AWS, feeding programme apps relied on by 2,000 people.",
-      "Monitored models for accuracy loss and drift, explained results to health teams and mentored junior engineers.",
+      "Put models into production as Docker-based APIs on AWS, feeding public health programme apps relied on by 2,000+ people.",
+      "Made training data 40% faster to prepare by automating collection, cleaning and labelling in Python.",
+      "Lifted model accuracy by 15% before each release by testing on real field data, then watched live models for drift.",
     ],
   },
 ];
@@ -95,53 +100,60 @@ const capabilities = [
   {
     name: "AI agents and evaluation",
     evidence:
-      "Fixed-set eval harness (CI gate designed, not yet wired), deterministic guards and a human-review queue — Telecom Ticket Triage Agent case study. Claude and OpenAI APIs, tool use, structured outputs, RAG.",
-    href: "/work/telecom-ticket-triage",
-    link: "See the case study",
+      "Claude agent with tool use and structured outputs, safety guards in code, a human-review queue and a fixed 113-ticket test set.",
+    href: site.caseStudy,
+    link: "See the triage case study",
   },
   {
     name: "Customer discovery and delivery",
     evidence:
-      "Discovery workshops, agreed success metrics, demos and onboarding driving 70% adoption in 6 weeks at Comcast and 75% in 8 weeks at HelloFresh.",
+      "Discovery workshops, demos and onboarding behind 70% adoption in 6 weeks at Comcast and 75% in 8 weeks at HelloFresh.",
     href: "#experience",
     link: "See experience",
   },
   {
     name: "Python services and APIs",
     evidence:
-      "FastAPI triage service with audit logging and PII redaction; Docker-based model APIs on AWS at eHealth4everyone feeding programme apps used by 2,000+ people.",
-    href: "/work/telecom-ticket-triage",
-    link: "See the case study",
+      "FastAPI triage service with audit logging and personal data redaction; Docker-based model APIs on AWS at eHealth4everyone.",
+    href: site.caseStudy,
+    link: "See the triage case study",
   },
   {
     name: "Kubernetes and platform engineering",
     evidence:
-      "Certified Kubernetes Administrator (CKA, Sep 2024); Platform Engineering IDP for AWS EKS with admission policy tests and rollback, proven in CI.",
-    href: "https://github.com/Audu25/platform-engineering-idp",
-    link: "View the code",
+      "Certified Kubernetes Administrator; an internal developer platform with 188 admission policy tests and a rollback drill in CI.",
+    href: site.platformStudy,
+    link: "See the platform case study",
   },
   {
     name: "Cloud architecture",
     evidence:
-      "AWS Certified Solutions Architect – Associate (Nov 2025); production AI and data solutions on AWS and Azure across telecoms, food delivery and digital health.",
+      "AWS Certified Solutions Architect – Associate; production AI and data solutions on AWS and Azure.",
     href: "#experience",
     link: "See experience",
   },
   {
     name: "Observability and production support",
     evidence:
-      "Prometheus metrics and Grafana dashboards for handoff rate, false-urgent budget, cost and latency per ticket; 500 AI outputs reviewed a week at Comcast, repeat incidents cut 20% at HelloFresh.",
-    href: "/work/telecom-ticket-triage",
-    link: "See the case study",
-  },
-  {
-    name: "Machine learning on messy data",
-    evidence:
-      "Python data pipelines at eHealth4everyone cutting training-data preparation time 40%; models lifted 15% in accuracy before release, monitored for drift.",
+      "500 AI outputs reviewed a week at Comcast and repeat incidents down 20% at HelloFresh; Prometheus and Grafana for the triage service.",
     href: "#experience",
     link: "See experience",
   },
 ];
+
+// From the repository's README and docs/validation.md.
+const platformStats = [
+  { figure: "188", label: "admission policy tests" },
+  { figure: "19 / 19", label: "known violations refused" },
+  { figure: "10", label: "design decision records" },
+];
+
+const card = "grid gap-8 rounded-[17px] border border-line bg-panel p-6 sm:p-10 lg:grid-cols-[1.3fr_1fr]";
+const cardTitle = "font-display text-3xl font-medium uppercase leading-tight sm:text-4xl";
+const cardTag = "mt-3 text-sm font-semibold uppercase tracking-wide text-muted";
+
+// Drafts show in `npm run dev` only.
+const showStory = isComplete(customerStory) || process.env.NODE_ENV === "development";
 
 export default function Home() {
   return (
@@ -152,14 +164,11 @@ export default function Home() {
           <h1 className="mt-3 font-display text-5xl font-medium uppercase leading-[1.05] sm:text-6xl lg:text-7xl">
             Forward Deployed <span className="block text-accent">AI Engineer</span>
           </h1>
-          <p className="mt-5 max-w-xl text-lg">
-            I turn messy customer problems into working AI, with 7 years of building and shipping AI
-            and data solutions across telecoms, food delivery and digital health.
-          </p>
+          <p className="mt-5 max-w-xl text-lg sm:text-xl">{site.pitch}</p>
           <p className="mt-4 font-medium">
             Open to Forward Deployed AI Engineer roles — London / remote.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-3 sm:gap-x-5">
             <Link href={site.caseStudy} className="btn btn-primary">
               Read the case study
             </Link>
@@ -195,8 +204,7 @@ export default function Home() {
             <span className="text-muted">·</span> eHealth4everyone
           </p>
           <p className="text-sm text-muted">
-            AWS Solutions Architect – Associate (Nov 2025) · CKA (Sep 2024) · MSc Information
-            Technology, University of Derby
+            AWS Solutions Architect – Associate · CKA · MSc Information Technology, University of Derby
           </p>
         </div>
       </section>
@@ -205,7 +213,10 @@ export default function Home() {
         <dl className="wrap grid gap-8 py-10 sm:grid-cols-3">
           {proof.map((item) => (
             <div key={item.figure} className="flex flex-col-reverse justify-end">
-              <dt className="mt-1 text-sm text-muted">{item.text}</dt>
+              <dt className="mt-1">
+                {item.text}
+                <span className="mt-1 block text-sm text-muted">{item.context}</span>
+              </dt>
               <dd className="font-display text-5xl text-accent">{item.figure}</dd>
             </div>
           ))}
@@ -215,52 +226,24 @@ export default function Home() {
       <section id="work" className="wrap py-20">
         <h2 className="h2">Selected work</h2>
         <div className="mt-10 grid gap-8">
-          <article className="grid gap-8 rounded-[17px] border border-line bg-panel p-6 sm:p-10 lg:grid-cols-[1.3fr_1fr]">
+          <article className={card}>
             <div>
-              <h3 className="font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
-                Telecom Ticket Triage Agent
-              </h3>
+              <h3 className={cardTitle}>Telecom Ticket Triage Agent</h3>
+              <p className={cardTag}>Simulated engagement · synthetic data</p>
               <p className="mt-4">
-                So genuine outages stop waiting behind password resets: a triage system for a
-                support team reading about 5,000 tickets a day by hand, with deterministic safety
-                guards in code, a human-review queue for anything unsure, and every decision
-                audited.
+                Puts real outages ahead of password resets: the {llm ? "Claude agent" : "first model"}{" "}
+                caught {headlineRun.outage_recall_pct}% of outages in a {headlineRun.tickets}-ticket
+                test, and tickets it is unsure about go to a person.
               </p>
               <dl className="mt-6 grid grid-cols-3 gap-4">
-                <div>
-                  <dd className="font-display text-3xl text-accent sm:text-4xl">
-                    {baseline.outage_recall_pct}%
-                  </dd>
-                  <dt className="mt-1 text-sm text-muted">
-                    outage recall ({baseline.outages_in_set}/{baseline.outages_in_set}) on the
-                    fixed eval set
-                  </dt>
-                </div>
-                <div>
-                  <dd className="font-display text-3xl text-accent sm:text-4xl">
-                    {baseline.accuracy_when_auto_routed_pct}%
-                  </dd>
-                  <dt className="mt-1 text-sm text-muted">accuracy when it auto-routes</dt>
-                </div>
-                <div>
-                  <dd className="font-display text-3xl text-accent sm:text-4xl">
-                    {baseline.auto_routed_pct}%
-                  </dd>
-                  <dt className="mt-1 text-sm text-muted">
-                    of tickets auto-routed; the rest go to a person
-                  </dt>
-                </div>
+                {headlineStats.slice(0, 3).map((stat) => (
+                  <div key={stat.label} className="flex flex-col-reverse justify-end">
+                    <dt className="mt-1 text-sm text-muted">{stat.label}</dt>
+                    <dd className="font-display text-3xl text-accent sm:text-4xl">{stat.figure}</dd>
+                  </div>
+                ))}
               </dl>
-              <p className="mt-4 text-muted">
-                {llm
-                  ? `On a fixed set of ${baseline.tickets} hard tickets the Claude agent scored ${llm.accuracy_pct}% against ${baseline.accuracy_pct}% for the original classifier.`
-                  : `Measured on a fixed set of ${baseline.tickets} hard tickets: ${baseline.accuracy_pct}% category accuracy (82 of 99 clear tickets) for the classical baseline before the auto-route threshold; end to end, 39.4% of clear tickets are auto-routed correctly. The Claude agent is built but not yet scored. Includes a live demo (keyword fallback, not the measured model).`}
-              </p>
-              <p className="mt-4 text-sm text-muted">
-                Limitations: simulated customer engagement on synthetic data; nothing here has run
-                in a live support team. The full limits are stated in the case study.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="my-7 flex flex-wrap gap-3">
                 <Link href={site.caseStudy} className="btn btn-primary">
                   Try it and read the case study
                 </Link>
@@ -268,84 +251,74 @@ export default function Home() {
                   View the code
                 </a>
               </div>
+              <RepoProof proof={triageProof} />
             </div>
             <figure className="self-center">
               <Image
                 src="/images/triage/console-preview.svg"
-                alt="Dark operations console showing triage KPIs, decisions by category, evaluation results and an audit trail. Labelled local demo, synthetic load."
+                alt="Operations console showing ticket counts, decisions by category, evaluation results and an audit trail. Labelled local demo, synthetic load."
                 width={1600}
                 height={1000}
                 sizes="(max-width: 1024px) 90vw, 560px"
                 className="h-auto w-full rounded-xl border border-line"
               />
               <figcaption className="mt-3 text-sm text-muted">
-                Operations console running locally against synthetic demo load (120 seeded
-                tickets, simulated ISP). Not production traffic.{" "}
-                <span className="font-semibold uppercase tracking-wide">
-                  Local demo · synthetic load
-                </span>
+                The operations console, running locally on synthetic tickets.
               </figcaption>
-              <div className="mt-5 rounded-xl border border-line bg-bg p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  Observability — Prometheus → Grafana
-                </p>
-                <p className="mt-2 text-sm">
-                  <code>triage_requests_total</code>, <code>triage_human_handoffs_total</code>,{" "}
-                  <code>triage_review_queue_depth</code>, <code>triage_latency_seconds</code>,{" "}
-                  <code>triage_cost_usd_total</code>, <code>triage_guard_triggers_total</code>
-                </p>
-                <p className="mt-2 text-sm text-muted">
-                  Handoff rate is the early-warning signal; false urgents are tracked as a budget
-                  (15 in eval) so Network Operations keeps trusting the urgent flag; cost and
-                  latency are attached per ticket. OpenTelemetry tracing and SLOs are design
-                  targets in the case study, not yet implemented.
-                </p>
-              </div>
             </figure>
           </article>
 
-          <article className="rounded-[17px] border border-line bg-panel p-6 sm:p-10">
-            <h3 className="font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
-              Platform Engineering IDP
-            </h3>
-            <p className="mt-4 max-w-3xl">
-              A personal portfolio project: an internal developer platform designed for AWS EKS,
-              where a developer fills in a form in Backstage and gets a repository, a pipeline, a
-              catalog entry and a deployment — with Argo CD delivery and OpenTelemetry feeding
-              Prometheus, Loki, Tempo and Grafana.
-            </p>
-            <p className="mt-4 max-w-3xl text-muted">
-              What is proven: the service runs on a real Kubernetes API server in CI under
-              restricted Pod Security, a secret rotates into the pod without a restart, a failed
-              release keeps serving and rolls back, and admission policy refuses all 19 violation
-              fixtures, backed by 188 admission policy tests. What is not: nothing has been
-              applied to AWS, and Backstage, Argo CD and the observability stack have been rendered
-              and validated, never started. The repository records every claim and how it was
-              checked.
-            </p>
-            <div className="mt-7">
-              <a href={site.platformRepo} className="btn" target="_blank" rel="noopener noreferrer">
-                View the code on GitHub
-              </a>
+          <article className={card}>
+            <div>
+              <h3 className={cardTitle}>Platform Engineering IDP</h3>
+              <p className={cardTag}>Personal project · tested in CI, not deployed to AWS</p>
+              <p className="mt-4">
+                A developer fills in one form and gets a repository, a pipeline and a deployment, on
+                a platform that refuses unsafe releases and can roll back a bad one.
+              </p>
+              <dl className="mt-6 grid grid-cols-3 gap-4">
+                {platformStats.map((stat) => (
+                  <div key={stat.label} className="flex flex-col-reverse justify-end">
+                    <dt className="mt-1 text-sm text-muted">{stat.label}</dt>
+                    <dd className="font-display text-3xl text-accent sm:text-4xl">{stat.figure}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="my-7 flex flex-wrap gap-3">
+                <Link href={site.platformStudy} className="btn btn-primary">
+                  Read the case study
+                </Link>
+                <a href={site.platformRepo} className="btn" target="_blank" rel="noopener noreferrer">
+                  View the code
+                </a>
+              </div>
+              <RepoProof proof={platformProof} />
+            </div>
+            <div className="self-center">
+              <FlowDiagram flow={platformFlow} id="home-platform" />
             </div>
           </article>
 
-          <article className="rounded-[17px] border border-line bg-panel p-6 sm:p-10">
-            <h3 className="font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
-              Ask about Ufedo
-            </h3>
-            <p className="mt-3 text-sm font-semibold uppercase tracking-wide text-muted">
-              Built, switched off pending facts approval
-            </p>
-            <p className="mt-4 max-w-3xl">
-              An assistant that answers recruiter questions only from a facts file I approve, says
-              &ldquo;I don&apos;t know&rdquo; instead of guessing, streams its replies and is held
-              in check by rate limits, a daily cap and prompt caching.
-            </p>
-            <div className="mt-7">
-              <Link href={site.askStudy} className="btn">
-                Read the case study
-              </Link>
+          <article className={card}>
+            <div>
+              <h3 className={cardTitle}>Ask about Ufedo</h3>
+              {!readProfile().live && <p className={cardTag}>Built, switched off pending facts approval</p>}
+              <p className="mt-4">
+                An assistant for recruiters that answers only from facts I have approved, and says
+                &ldquo;I don&apos;t know&rdquo; instead of guessing.
+              </p>
+              <div className="my-7 flex flex-wrap gap-3">
+                <Link href={site.askStudy} className="btn btn-primary">
+                  Read the case study
+                </Link>
+                <a href={site.siteRepo} className="btn" target="_blank" rel="noopener noreferrer">
+                  View the code
+                </a>
+              </div>
+              <RepoProof proof={askProof} />
+            </div>
+            <div className="self-center">
+              <FlowDiagram flow={askFlow} id="home-ask" />
             </div>
           </article>
         </div>
@@ -375,10 +348,22 @@ export default function Home() {
               </li>
             ))}
           </ol>
+          {showStory && (
+            <div className="border-t border-line py-10">
+              <h3 className="h3">How I work with customers</h3>
+              <dl className="mt-6 grid gap-6 sm:grid-cols-2">
+                {customerStory.map((part) => (
+                  <div key={part.heading} className="border-t-[3px] border-accent pt-4">
+                    <dt className="font-semibold">{part.heading}</dt>
+                    <dd className="mt-1">{part.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
           <p className="border-t border-line pt-8 text-sm text-muted">
             MSc Information Technology, University of Derby · BTech Mathematics &amp; Statistics,
-            FUT Minna · AWS Solutions Architect – Associate (issued Nov 2025) · Certified
-            Kubernetes Administrator (CKA, issued Sep 2024)
+            FUT Minna · AWS Solutions Architect – Associate · Certified Kubernetes Administrator (CKA)
           </p>
         </div>
       </section>

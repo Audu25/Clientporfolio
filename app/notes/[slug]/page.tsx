@@ -20,7 +20,7 @@ export async function generateMetadata({
     title: note.title,
     description: note.summary,
     alternates: { canonical: `/notes/${note.slug}` },
-    openGraph: { type: "article", title: note.title, description: note.summary },
+    openGraph: { type: "article", title: note.title, description: note.summary, url: `/notes/${note.slug}`, images: ["/opengraph-image"] },
   };
 }
 
@@ -29,17 +29,17 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
   const note = notes.find((item) => item.slug === slug);
   if (!note) notFound();
   return (
-    <article className="wrap py-20">
+    <article className="wrap max-w-3xl! py-12 sm:py-16">
       <p className="text-sm text-muted">
         <Link href="/notes" className="hover:text-accent">
           Field notes
         </Link>{" "}
         · {note.date}
       </p>
-      <h1 className="mt-4 max-w-3xl font-display text-4xl font-medium uppercase leading-tight sm:text-5xl">
+      <h1 className="h1 mt-4">
         {note.title}
       </h1>
-      <div className="mt-8 max-w-3xl space-y-5 text-lg">
+      <div className="mt-8 space-y-5 text-lg">
         {note.paragraphs.map((paragraph) => (
           <p key={paragraph.slice(0, 40)}>{paragraph}</p>
         ))}

@@ -55,7 +55,7 @@ async function Dashboard() {
           Log out
         </button>
       </form>
-      <h2 className="mt-10 font-display text-2xl uppercase">Pending ({pending.length})</h2>
+      <h2 className="h3 mt-10">Pending ({pending.length})</h2>
       <List
         reviews={pending}
         actions={[
@@ -63,7 +63,7 @@ async function Dashboard() {
           { label: "Reject", run: reject },
         ]}
       />
-      <h2 className="mt-12 font-display text-2xl uppercase">Approved ({approved.length})</h2>
+      <h2 className="h3 mt-12">Approved ({approved.length})</h2>
       <List reviews={approved} actions={[{ label: "Remove", run: remove }]} />
     </>
   );
@@ -72,8 +72,8 @@ async function Dashboard() {
 export default async function AdminReviews() {
   const ready = hasAdmin && hasStorage;
   return (
-    <section className="wrap max-w-3xl! py-16">
-      <h1 className="h2">Review approvals</h1>
+    <section className="wrap max-w-3xl! py-12 sm:py-16">
+      <h1 className="h1">Review approvals</h1>
       {!ready ? (
         <p className="mt-6 text-muted">Not set up yet. See “Client reviews” in the README.</p>
       ) : (await isAdmin()) ? (
