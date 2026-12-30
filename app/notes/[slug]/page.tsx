@@ -36,7 +36,7 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
         </Link>{" "}
         · {note.date}
       </p>
-      <h1 className="mt-4 max-w-3xl font-display text-4xl font-medium uppercase leading-tight sm:text-5xl">
+      <h1 className="mt-4 max-w-3xl font-display text-[clamp(2rem,1.6rem+2vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em]">
         {note.title}
       </h1>
       <div className="mt-8 max-w-3xl space-y-5 text-lg">

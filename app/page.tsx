@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Reviews from "@/components/Reviews";
+import Reveal from "@/components/Reveal";
+import CountUp from "@/components/CountUp";
+import CopyEmail from "@/components/CopyEmail";
+import { ViewTransition } from "react";
 import { baseline, llm } from "@/lib/triage-eval";
 import { notes } from "@/lib/notes";
 import { site } from "@/lib/site";
@@ -146,10 +150,10 @@ const capabilities = [
 export default function Home() {
   return (
     <>
-      <section className="wrap grid items-center gap-12 py-12 sm:py-20 md:grid-cols-[1.7fr_1fr]">
+      <section className="hero-wash"><div className="wrap grid items-center gap-10 py-10 sm:py-20 md:grid-cols-[1.7fr_1fr]">
         <div>
           <p className="text-muted">{site.name}, London</p>
-          <h1 className="mt-3 font-display text-5xl font-medium uppercase leading-[1.05] sm:text-6xl lg:text-7xl">
+          <h1 className="mt-3 font-display text-[clamp(2.4rem,1.8rem+3.2vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
             Forward Deployed <span className="block text-accent">AI Engineer</span>
           </h1>
           <p className="mt-5 max-w-xl text-lg">
@@ -166,6 +170,7 @@ export default function Home() {
             <a href={`mailto:${site.email}`} className="font-medium hover:text-accent">
               Email
             </a>
+            <CopyEmail />
             <a href={site.linkedin} className="font-medium hover:text-accent" target="_blank" rel="noopener noreferrer">
               LinkedIn
             </a>
@@ -186,11 +191,11 @@ export default function Home() {
             className="aspect-[4/5] w-full rounded-[17px] object-cover"
           />
         </div>
-      </section>
+      </div></section>
 
       <section aria-label="Employers and credentials" className="border-t border-line">
         <div className="wrap flex flex-wrap items-baseline gap-x-6 gap-y-2 py-6">
-          <p className="font-display text-lg uppercase tracking-wide">
+          <p className="font-display text-lg font-semibold tracking-[-0.02em]">
             Comcast <span className="text-muted">·</span> HelloFresh{" "}
             <span className="text-muted">·</span> eHealth4everyone
           </p>
@@ -206,18 +211,18 @@ export default function Home() {
           {proof.map((item) => (
             <div key={item.figure} className="flex flex-col-reverse justify-end">
               <dt className="mt-1 text-sm text-muted">{item.text}</dt>
-              <dd className="font-display text-5xl text-accent">{item.figure}</dd>
+              <dd className="metric text-5xl font-semibold text-accent"><CountUp value={parseInt(item.figure)} /></dd>
             </div>
           ))}
         </dl>
       </section>
 
       <section id="work" className="wrap py-20">
-        <h2 className="h2">Selected work</h2>
-        <div className="mt-10 grid gap-8">
-          <article className="grid gap-8 rounded-[17px] border border-line bg-panel p-6 sm:p-10 lg:grid-cols-[1.3fr_1fr]">
+        <Reveal><h2 className="h2">Selected work</h2></Reveal>
+        <div className="mt-10 grid gap-5 lg:grid-cols-3">
+          <article className="card-lift grid gap-8 rounded-3xl border border-line bg-panel p-6 sm:p-10 lg:col-span-2 lg:row-span-2 lg:grid-cols-[1.2fr_1fr]">
             <div>
-              <h3 className="font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
+              <h3 className="font-display text-[clamp(1.6rem,1.3rem+1.2vw,2.25rem)] font-semibold leading-tight tracking-[-0.03em]">
                 Telecom Ticket Triage Agent
               </h3>
               <p className="mt-4">
@@ -228,24 +233,18 @@ export default function Home() {
               </p>
               <dl className="mt-6 grid grid-cols-3 gap-4">
                 <div>
-                  <dd className="font-display text-3xl text-accent sm:text-4xl">
-                    {baseline.outage_recall_pct}%
-                  </dd>
+                  <dd className="metric text-3xl font-semibold text-accent sm:text-4xl"><CountUp value={baseline.outage_recall_pct} /></dd>
                   <dt className="mt-1 text-sm text-muted">
                     outage recall ({baseline.outages_in_set}/{baseline.outages_in_set}) on the
                     fixed eval set
                   </dt>
                 </div>
                 <div>
-                  <dd className="font-display text-3xl text-accent sm:text-4xl">
-                    {baseline.accuracy_when_auto_routed_pct}%
-                  </dd>
+                  <dd className="metric text-3xl font-semibold text-accent sm:text-4xl"><CountUp value={baseline.accuracy_when_auto_routed_pct} /></dd>
                   <dt className="mt-1 text-sm text-muted">accuracy when it auto-routes</dt>
                 </div>
                 <div>
-                  <dd className="font-display text-3xl text-accent sm:text-4xl">
-                    {baseline.auto_routed_pct}%
-                  </dd>
+                  <dd className="metric text-3xl font-semibold text-accent sm:text-4xl"><CountUp value={baseline.auto_routed_pct} /></dd>
                   <dt className="mt-1 text-sm text-muted">
                     of tickets auto-routed; the rest go to a person
                   </dt>
@@ -255,10 +254,6 @@ export default function Home() {
                 {llm
                   ? `On a fixed set of ${baseline.tickets} hard tickets the Claude agent scored ${llm.accuracy_pct}% against ${baseline.accuracy_pct}% for the original classifier.`
                   : `Measured on a fixed set of ${baseline.tickets} hard tickets: ${baseline.accuracy_pct}% category accuracy (82 of 99 clear tickets) for the classical baseline before the auto-route threshold; end to end, 39.4% of clear tickets are auto-routed correctly. The Claude agent is built but not yet scored. Includes a live demo (keyword fallback, not the measured model).`}
-              </p>
-              <p className="mt-4 text-sm text-muted">
-                Limitations: simulated customer engagement on synthetic data; nothing here has run
-                in a live support team. The full limits are stated in the case study.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href={site.caseStudy} className="btn btn-primary">
@@ -270,21 +265,17 @@ export default function Home() {
               </div>
             </div>
             <figure className="self-center">
+              <ViewTransition name="triage-console">
               <Image
                 src="/images/triage/console-preview.svg"
-                alt="Dark operations console showing triage KPIs, decisions by category, evaluation results and an audit trail. Labelled local demo, synthetic load."
+                alt="Dark operations console showing triage KPIs, decisions by category, evaluation results and an audit trail."
                 width={1600}
                 height={1000}
                 sizes="(max-width: 1024px) 90vw, 560px"
                 className="h-auto w-full rounded-xl border border-line"
               />
-              <figcaption className="mt-3 text-sm text-muted">
-                Operations console running locally against synthetic demo load (120 seeded
-                tickets, simulated ISP). Not production traffic.{" "}
-                <span className="font-semibold uppercase tracking-wide">
-                  Local demo · synthetic load
-                </span>
-              </figcaption>
+              </ViewTransition>
+              <figcaption className="mt-3 text-sm text-muted">Operations console running locally (120 seeded tickets). Not production traffic.</figcaption>
               <div className="mt-5 rounded-xl border border-line bg-bg p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Observability — Prometheus → Grafana
@@ -304,8 +295,8 @@ export default function Home() {
             </figure>
           </article>
 
-          <article className="rounded-[17px] border border-line bg-panel p-6 sm:p-10">
-            <h3 className="font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
+          <article className="card-lift rounded-3xl border border-line bg-panel p-6 sm:p-8">
+            <h3 className="h3">
               Platform Engineering IDP
             </h3>
             <p className="mt-4 max-w-3xl">
@@ -330,8 +321,8 @@ export default function Home() {
             </div>
           </article>
 
-          <article className="rounded-[17px] border border-line bg-panel p-6 sm:p-10">
-            <h3 className="font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
+          <article className="card-lift rounded-3xl border border-line bg-panel p-6 sm:p-8">
+            <h3 className="h3">
               Ask about Ufedo
             </h3>
             <p className="mt-3 text-sm font-semibold uppercase tracking-wide text-muted">
@@ -355,7 +346,7 @@ export default function Home() {
 
       <section id="experience" className="border-t border-line">
         <div className="wrap py-20">
-          <h2 className="h2">Experience</h2>
+          <Reveal><h2 className="h2">Experience</h2></Reveal>
           <p className="mt-5 max-w-2xl text-muted">
             From discovery with the people doing the work to rollout, adoption and live support.
           </p>
@@ -385,7 +376,7 @@ export default function Home() {
 
       <section id="how-i-work" className="border-t border-line bg-panel">
         <div className="wrap py-20">
-          <h2 className="h2">How I work</h2>
+          <Reveal><h2 className="h2">How I work</h2></Reveal>
           <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
             {steps.map((step, index) => (
               <li key={step.name} className="flex flex-col border-t-[3px] border-accent pt-4">
@@ -424,7 +415,7 @@ export default function Home() {
 
       <section id="notes" className="border-t border-line">
         <div className="wrap py-20">
-          <h2 className="h2">Field notes</h2>
+          <Reveal><h2 className="h2">Field notes</h2></Reveal>
           <p className="mt-5 max-w-2xl text-muted">
             Short notes on deploying AI with customers — guards, honest evaluation, and rollout
             gates.

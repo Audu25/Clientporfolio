@@ -2,91 +2,57 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* One brand accent (violet) in both themes; dark is the hero experience. */
 :root {
-  --bg: #ffffff;
-  --fg: #292929;
-  --muted: #5f5f5f;
-  --panel: #f7f7f4;
-  --line: #dddeda;
-  --accent: #625de2;
-  --on-accent: #ffffff;
+  --bg: #fbfbfa; --fg: #17171a; --muted: #55555e; --panel: #ffffff;
+  --line: #e4e4e0; --accent: #5b4ee6; --on-accent: #ffffff;
   color-scheme: light;
 }
-
 :root.dark {
-  --bg: #080b09;
-  --fg: #f2f4ef;
-  --muted: #a4ada4;
-  --panel: #0d110f;
-  --line: #252a26;
-  --accent: #b7ff3c;
-  --on-accent: #080b09;
+  --bg: #0a0a0b; --fg: #f5f5f4; --muted: #a8a8b0; --panel: #101012;
+  --line: #26262b; --accent: #9d8fff; --on-accent: #12101f;
   color-scheme: dark;
 }
-
 @theme inline {
-  --color-bg: var(--bg);
-  --color-fg: var(--fg);
-  --color-muted: var(--muted);
-  --color-panel: var(--panel);
-  --color-line: var(--line);
-  --color-accent: var(--accent);
-  --color-on-accent: var(--on-accent);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-oswald), Impact, sans-serif;
+  --color-bg: var(--bg); --color-fg: var(--fg); --color-muted: var(--muted);
+  --color-panel: var(--panel); --color-line: var(--line);
+  --color-accent: var(--accent); --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-display: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+body { background: var(--bg); color: var(--fg); letter-spacing: -0.011em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.hero-wash { position: relative; isolation: isolate; }
+.hero-wash::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60rem 28rem at 15% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%),
+    radial-gradient(40rem 20rem at 90% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 60%);
 }
-
-body {
-  background: var(--bg);
-  color: var(--fg);
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity .35s ease, transform .35s ease; }
+.reveal.is-in { opacity: 1; transform: none; }
+.card-lift { transition: transform .25s ease, border-color .25s ease; }
+.card-lift:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+#site-header { transition: box-shadow .25s ease; }
+#site-header .header-inner { transition: padding .25s ease; }
+#site-header.is-scrolled { box-shadow: 0 8px 30px rgb(0 0 0 / .12); }
+#site-header.is-scrolled .header-inner { padding-top: .25rem; padding-bottom: .25rem; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .card-lift, .card-lift:hover { transform: none; transition: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
-
 @layer components {
-  .wrap {
-    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
-  }
-
-  .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-fg/40 px-5 text-sm font-semibold transition-colors hover:border-accent hover:text-accent;
-  }
-
-  .btn-primary {
-    @apply border-accent bg-accent text-on-accent hover:text-on-accent hover:opacity-90;
-  }
-
-  .h2 {
-    @apply font-display text-4xl font-medium uppercase leading-none sm:text-5xl;
-  }
-
-  /* 16px text stops iOS zooming in on focus. */
-  .field {
-    @apply mt-1 block min-h-11 w-full rounded-xl border border-fg/40 bg-bg px-4 py-2 text-base font-normal;
-  }
-
-  .link {
-    @apply font-semibold text-accent underline underline-offset-4;
-  }
-}
-
-@layer components {
-  /* Sub-headings: experience roles, steps, case study cards. */
-  .h3 {
-    @apply font-display text-2xl font-medium uppercase leading-tight;
-  }
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-fg/30 px-5 text-sm font-semibold transition-colors hover:border-accent hover:text-accent; }
+  .btn-primary { @apply border-accent bg-accent text-on-accent hover:text-on-accent hover:opacity-90; }
+  .h2 { font-size: clamp(1.75rem, 1.35rem + 1.8vw, 2.5rem); @apply font-display font-semibold leading-[1.08] tracking-[-0.03em]; }
+  .h3 { font-size: clamp(1.25rem, 1.1rem + .7vw, 1.5rem); @apply font-display font-semibold leading-tight tracking-[-0.02em]; }
+  .metric { @apply font-mono tracking-[-0.02em] tabular-nums; }
+  .field { @apply mt-1 block min-h-11 w-full rounded-xl border border-fg/30 bg-bg px-4 py-2 text-base font-normal; }
+  .link { @apply font-semibold text-accent underline underline-offset-4; }
 }

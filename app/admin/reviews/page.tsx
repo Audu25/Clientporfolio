@@ -55,7 +55,7 @@ async function Dashboard() {
           Log out
         </button>
       </form>
-      <h2 className="mt-10 font-display text-2xl uppercase">Pending ({pending.length})</h2>
+      <h2 className="mt-10 font-display text-2xl font-semibold tracking-[-0.02em]">Pending ({pending.length})</h2>
       <List
         reviews={pending}
         actions={[
@@ -63,7 +63,7 @@ async function Dashboard() {
           { label: "Reject", run: reject },
         ]}
       />
-      <h2 className="mt-12 font-display text-2xl uppercase">Approved ({approved.length})</h2>
+      <h2 className="mt-12 font-display text-2xl font-semibold tracking-[-0.02em]">Approved ({approved.length})</h2>
       <List reviews={approved} actions={[{ label: "Remove", run: remove }]} />
     </>
   );

@@ -54,7 +54,7 @@ export default function ReviewForm({ autoOpen = false }: { autoOpen?: boolean })
         className="m-auto max-h-[calc(100dvh-1rem)] w-[min(34rem,calc(100%-1rem))] overflow-y-auto rounded-[17px] border border-line bg-bg p-5 text-fg backdrop:bg-black/60 sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
-          <h3 id="review-title" className="font-display text-3xl uppercase">
+          <h3 id="review-title" className="font-display text-3xl font-semibold tracking-[-0.02em]">
             Leave a review
           </h3>
           <button

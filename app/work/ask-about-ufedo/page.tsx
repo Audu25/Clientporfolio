@@ -42,7 +42,7 @@ export default function AskCaseStudy() {
       <Link href="/#work" className="link text-sm">
         Back to work
       </Link>
-      <h1 className="mt-6 font-display text-4xl font-medium uppercase leading-tight sm:text-6xl">
+      <h1 className="mt-6 font-display text-[clamp(2.2rem,1.7rem+2.6vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.035em]">
         Ask about Ufedo
       </h1>
       <p className="mt-5 text-lg">

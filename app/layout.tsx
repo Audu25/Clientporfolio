@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Inter, Oswald } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import ChatLauncher from "@/components/ChatLauncher";
+import CommandMenu from "@/components/CommandMenu";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { readProfile } from "@/lib/profile";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const oswald = Oswald({ variable: "--font-oswald", subsets: ["latin"] });
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 const title = `${site.name} — ${site.role}`;
 
@@ -43,7 +44,7 @@ const personSchema = {
 };
 
 // Applies the saved theme before first paint, so dark mode does not flash.
-const themeScript = `try{if(localStorage.getItem("ufedo-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("ufedo-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -51,7 +52,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-GB"
-      className={`${inter.variable} ${oswald.variable}`}
+      className={`${geist.variable} ${geistMono.variable}`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
@@ -69,6 +70,7 @@ export default function RootLayout({
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <CommandMenu />
         {readProfile().live && <ChatLauncher />}
       </body>
     </html>
