@@ -95,7 +95,7 @@ const capabilities = [
   {
     name: "AI agents and evaluation",
     evidence:
-      "Fixed-set eval harness with a CI regression gate, deterministic guards and a human-review queue — Telecom Ticket Triage Agent case study. Claude and OpenAI APIs, tool use, structured outputs, RAG.",
+      "Fixed-set eval harness (CI gate designed, not yet wired), deterministic guards and a human-review queue — Telecom Ticket Triage Agent case study. Claude and OpenAI APIs, tool use, structured outputs, RAG.",
     href: "/work/telecom-ticket-triage",
     link: "See the case study",
   },
@@ -254,7 +254,7 @@ export default function Home() {
               <p className="mt-4 text-muted">
                 {llm
                   ? `On a fixed set of ${baseline.tickets} hard tickets the Claude agent scored ${llm.accuracy_pct}% against ${baseline.accuracy_pct}% for the original classifier.`
-                  : `Measured on a fixed set of ${baseline.tickets} hard tickets: ${baseline.accuracy_pct}% overall accuracy for the classical baseline, counting every handoff to a human as a miss. The Claude agent is built but not yet scored. Includes a live demo.`}
+                  : `Measured on a fixed set of ${baseline.tickets} hard tickets: ${baseline.accuracy_pct}% category accuracy (82 of 99 clear tickets) for the classical baseline before the auto-route threshold; end to end, 39.4% of clear tickets are auto-routed correctly. The Claude agent is built but not yet scored. Includes a live demo (keyword fallback, not the measured model).`}
               </p>
               <p className="mt-4 text-sm text-muted">
                 Limitations: simulated customer engagement on synthetic data; nothing here has run
@@ -297,8 +297,8 @@ export default function Home() {
                 <p className="mt-2 text-sm text-muted">
                   Handoff rate is the early-warning signal; false urgents are tracked as a budget
                   (15 in eval) so Network Operations keeps trusting the urgent flag; cost and
-                  latency are attached per ticket. OpenTelemetry tracing and SLOs complete the
-                  picture in the case study.
+                  latency are attached per ticket. OpenTelemetry tracing and SLOs are design
+                  targets in the case study, not yet implemented.
                 </p>
               </div>
             </figure>

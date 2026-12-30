@@ -32,7 +32,7 @@ const headline = [
   },
   {
     figure: `${baseline.accuracy_pct}%`,
-    label: "overall accuracy, handoffs counted as misses — below the 90% target",
+    label: "category accuracy on clear tickets (82 of 99), before the auto-route threshold — below the 90% target",
   },
 ];
 
@@ -187,7 +187,7 @@ export default function CaseStudy() {
         A ticket-triage system designed so genuine outages stop waiting behind password resets: a
         measured classical baseline, a Claude agent with deterministic safety guards around it, and
         a production service layer — FastAPI, a human-review queue, audit logging, PII redaction,
-        per-ticket cost and latency tracing, and an eval harness with a CI regression gate.
+        per-ticket cost and latency records, and a fixed-set eval harness.
       </p>
 
       <dl className="mt-8 grid grid-cols-2 gap-6 rounded-[17px] border border-line bg-panel p-6 sm:grid-cols-4 sm:p-8">
@@ -220,6 +220,14 @@ export default function CaseStudy() {
 
       <div className="mt-10">
         <TriageDemo />
+        <p className="mt-3 text-sm text-muted">
+          About this demo: with no Anthropic API key configured it runs a small keyword-based
+          offline provider so the page always works. That provider is <strong>not</strong> the
+          measured TF-IDF/logistic-regression baseline and does not reproduce its scores — on the
+          eval set it flags fewer outages as urgent than the measured model&apos;s 30 of 30. The
+          figures on this page come from the offline evaluation of the baseline, not from this
+          demo.
+        </p>
       </div>
 
       <Section heading="Customer problem">
@@ -307,10 +315,13 @@ export default function CaseStudy() {
           The threshold is a dial between two failure costs. Lower it and more tickets auto-route
           but more of those routes are wrong; raise it and auto-routing gets safer while humans
           absorb more of the queue, recreating the original bottleneck. The baseline shows the
-          trade concretely: it auto-routes {pct(baseline.auto_routed_pct)} of tickets at{" "}
-          {pct(baseline.accuracy_when_auto_routed_pct)} accuracy, while its overall accuracy —
-          counting every handoff as a miss — is {pct(baseline.accuracy_pct)}. That gap is the
-          price of caution, paid deliberately, and the threshold should be re-tuned per category
+          trade concretely: its category predictions are right on {pct(baseline.accuracy_pct)}{" "}
+          of clear tickets (82 of 99) before any threshold is applied, but it only auto-routes{" "}
+          {pct(baseline.auto_routed_pct)} of them (42 of 99), at{" "}
+          {pct(baseline.accuracy_when_auto_routed_pct)} accuracy on those (39 of 42). Counted
+          end to end — a ticket only succeeds if it is auto-routed correctly, with every handoff
+          a miss — that is 39 of 99, or 39.4%. That gap is the price of caution, paid
+          deliberately, and the threshold should be re-tuned per category
           with real traffic: the right setting for billing is not the right setting anywhere near
           outages.
         </p>
@@ -352,12 +363,15 @@ export default function CaseStudy() {
           exactly these tickets.
         </p>
         <p>
-          The definitions prevent gaming the headline number. Accuracy is category-correct over
-          the {baseline.clear_tickets} clear tickets, and <strong>a handoff counts as a
-          miss</strong> — a system cannot inflate accuracy by refusing everything hard. Coverage
-          and accuracy-when-auto-routing are reported alongside, so the precision/coverage trade
-          stays visible, and outage recall and false urgents are reported separately because they
-          carry asymmetric operational cost.
+          The definitions are reported together so none can be gamed alone. Category accuracy
+          ({pct(baseline.accuracy_pct)}, 82 of {baseline.clear_tickets} clear tickets) measures
+          the classifier&apos;s predictions whether or not a ticket was auto-routed. Coverage
+          ({pct(baseline.auto_routed_pct)}, 42 of {baseline.clear_tickets}) and
+          accuracy-when-auto-routing ({pct(baseline.accuracy_when_auto_routed_pct)}, 39 of 42)
+          show what the threshold then does with those predictions — and end to end, counting
+          every handoff as a miss, 39 of {baseline.clear_tickets} clear tickets (39.4%) were
+          auto-routed correctly. Outage recall and false urgents are reported separately because
+          they carry asymmetric operational cost.
         </p>
         <h3 className="h3 pt-2">The 100%-clean trap</h3>
         <p>
@@ -463,9 +477,11 @@ export default function CaseStudy() {
             production traffic.
           </li>
           <li>
-            <strong>Eval harness with a CI regression gate</strong> — the fixed eval set runs in
-            CI, so a prompt, model or threshold change that regresses triage quality fails the
-            build instead of reaching customers. Kubernetes manifests (non-root deployment,
+            <strong>Eval harness</strong> — the fixed eval set runs locally against the baseline
+            (and the Claude agent, once scored). A CI regression gate is designed but{" "}
+            <strong>not yet wired up</strong>: there is no workflow file in the repo yet, and the
+            harness defaults to a small sample, so no build currently fails on a regression.
+            Kubernetes manifests (non-root deployment,
             probes, resource limits, HPA) describe the deployment shape; they have not been
             applied to a live cluster.
           </li>
@@ -496,9 +512,11 @@ export default function CaseStudy() {
           ))}
         </dl>
         <p className="mt-4 text-sm text-muted">
-          OpenTelemetry traces tie a single ticket across webhook, redaction, provider, guards
-          and routing; SLOs are set on outage time-to-route and handoff rate, with rollback to
-          assisted mode if either breaches. Dashboard numbers above are from the local seeded
+          Design targets, not yet implemented: OpenTelemetry traces tying a single ticket
+          across webhook, redaction, provider, guards and routing (today that path is recorded
+          in the audit log with per-ticket cost and latency), and SLOs on outage time-to-route
+          and handoff rate with rollback to assisted mode on breach. Dashboard numbers above are
+          from the local seeded
           run — synthetic load, not production traffic.
         </p>
       </Section>
@@ -542,7 +560,9 @@ export default function CaseStudy() {
             result.
           </li>
           <li>
-            Accuracy is below target: {pct(baseline.accuracy_pct)} overall against a 90% target.
+            Category accuracy is below target: {pct(baseline.accuracy_pct)} (82 of 99 clear
+            tickets) against a 90% target, and only 39.4% of clear tickets are auto-routed
+            correctly end to end.
             The gap is concentrated in known failure modes, but it is a gap. Routing time and
             duplicate reduction were targets and have not been measured; the duplicate target has
             no mechanism behind it yet.
@@ -564,8 +584,9 @@ export default function CaseStudy() {
           </li>
           <li>
             Distribution shift: real ticket mix, seasonal incidents and product changes will move
-            the input distribution. The eval gate catches regressions on yesterday&apos;s tickets,
-            not tomorrow&apos;s. Console and dashboard numbers are local demo synthetic load, not
+            the input distribution. Even once wired up, an eval gate catches regressions on
+            yesterday&apos;s tickets, not tomorrow&apos;s. Console and dashboard numbers are
+            local demo synthetic load, not
             customer or production results.
           </li>
         </ul>
