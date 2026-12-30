@@ -67,7 +67,7 @@ function Section({ heading, children }: { heading: string; children: React.React
   );
 }
 
-function Shot({ src, alt, width, height, caption }: { src: string; alt: string; width: number; height: number; caption: string }) {
+function Shot({ src, alt, width, height, caption, wide = false }: { src: string; alt: string; width: number; height: number; caption: string; wide?: boolean }) {
   return (
     <figure>
       <Image
@@ -75,8 +75,9 @@ function Shot({ src, alt, width, height, caption }: { src: string; alt: string; 
         alt={alt}
         width={width}
         height={height}
-        sizes="(max-width: 768px) 90vw, 600px"
-        className="mx-auto h-auto w-full max-w-[600px] rounded-xl border border-line bg-white"
+        unoptimized={src.endsWith(".svg")}
+        sizes={wide ? "(max-width: 768px) 90vw, 768px" : "(max-width: 768px) 90vw, 600px"}
+        className={`mx-auto h-auto w-full rounded-xl border border-line bg-white ${wide ? "" : "max-w-[600px]"}`}
       />
       <figcaption className="mt-2 text-center text-sm text-muted">{caption}</figcaption>
     </figure>
@@ -205,6 +206,17 @@ export default function CaseStudy() {
           : "The Claude agent is built but not yet scored, so no figures are claimed for it."}{" "}
         Full limitations are stated below.
       </p>
+
+      <div className="mt-10">
+        <Shot
+          wide
+          src="/images/triage/console-preview.svg"
+          alt="Dark operations console showing triage KPIs, decisions by category, evaluation results and an audit trail. Labelled local demo, synthetic load."
+          width={1600}
+          height={1000}
+          caption="Operations console running locally against synthetic demo load (120 seeded tickets, simulated ISP). Not production traffic. LOCAL DEMO \u00b7 SYNTHETIC LOAD."
+        />
+      </div>
 
       <div className="mt-10">
         <TriageDemo />
@@ -458,6 +470,15 @@ export default function CaseStudy() {
             applied to a live cluster.
           </li>
         </ul>
+
+        <Shot
+          wide
+          src="/images/triage/grafana-dashboard-preview.svg"
+          alt="Grafana-style dashboard preview with triage volume, routing, queue depth and latency panels. Labelled local demo, synthetic load."
+          width={1600}
+          height={1000}
+          caption="Grafana dashboard (provisioned in the repo) over Prometheus triage_* metrics, previewed from the same local synthetic load. LOCAL DEMO \u00b7 SYNTHETIC LOAD."
+        />
       </Section>
 
       <Section heading="Rollout: shadow, assisted, auto-route">
