@@ -23,7 +23,7 @@ export default async function Header() {
         </Link>
         <nav
           aria-label="Main"
-          className="order-last flex w-full flex-wrap justify-between gap-x-3 text-sm font-medium sm:order-none sm:ml-auto sm:w-auto sm:gap-6"
+          className="order-last flex w-full flex-wrap justify-between gap-x-2 text-sm font-medium sm:order-none sm:ml-auto sm:w-auto sm:gap-6"
         >
           {links.map((link) => (
             <Link key={link.label} href={link.href} className="py-2 hover:text-accent">

@@ -9,13 +9,17 @@ npm ci
 npm run dev
 ```
 
-Before pushing: `npm run lint` and `npm run build`.
+Before pushing: `npm run lint`, `npm test` and `npm run build`. CI runs all three.
 
 ## Where things live
 
 - `lib/site.ts`: contact details and links
 - `app/page.tsx`: home page content
-- `app/work/telecom-ticket-triage/page.tsx`: case study
+- `app/work/`: the case studies
+- `lib/flows.ts`: the architecture diagrams, drawn by `components/FlowDiagram.tsx`
+- `lib/proof.ts`: repository links, test counts and commands shown with each project
+- `data/triage/eval-results.json`: a copy of the triage repo's `results/eval_results.json`. Once it has an `llm_agent` entry, the site leads with the Claude agent's numbers
+- `lib/customer-story.ts`: the customer story. It stays off the live site while any `TODO(Ufedo)` is left in it
 - `public/cv/`: the downloadable CV
 - `data/profile.md`: the only facts the chat assistant answers from
 - `app/api/chat/route.ts`: the chat server route and its limits (`lib/chat-limits.ts`)

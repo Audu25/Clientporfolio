@@ -7,12 +7,19 @@ export const metadata: Metadata = {
   description:
     "Short notes on deploying AI with customers: deterministic guards, honest evaluation, and rollout gates.",
   alternates: { canonical: "/notes" },
+  openGraph: {
+    type: "website",
+    title: "Field notes",
+    description: "Short notes on deploying AI with customers.",
+    url: "/notes",
+    images: ["/opengraph-image"],
+  },
 };
 
 export default function NotesIndex() {
   return (
-    <section className="wrap py-20">
-      <h1 className="h2">Field notes</h1>
+    <section className="wrap max-w-3xl! py-12 sm:py-16">
+      <h1 className="h1">Field notes</h1>
       <p className="mt-5 max-w-2xl text-muted">
         Short, practical notes from building and deploying AI with customer teams — what I
         measured, what I got wrong, and what I would do again.

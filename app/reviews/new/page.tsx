@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function NewReview() {
   return (
     <section className="wrap max-w-3xl! py-12 sm:py-16">
-      <h1 className="h2">Leave a review</h1>
+      <h1 className="h1">Leave a review</h1>
       <p className="mt-5 text-muted">
         Thank you for taking a minute to review working with {site.name}. Reviews are checked by
         Ufedo before they appear on the site, and your email address is never shown.

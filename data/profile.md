@@ -80,7 +80,7 @@ if the repository is public. So don't put anything private in this file.
 
 ## Education and certifications
 
-- MSc Information Technology, University of Derby (Aug 2023 to Nov 2024).
+- MSc Information Technology, University of Derby.
 - BTech Mathematics and Statistics, Federal University of Technology, Minna (Oct 2013 to Dec 2018).
 - Certified Kubernetes Administrator (CKA). [UNSURE: still valid? CKA expires.]
 - AWS Certified Solutions Architect, Associate. [UNSURE: still valid?]

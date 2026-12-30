@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import FlowDiagram, { FlowLegend } from "@/components/FlowDiagram";
+import RepoProof from "@/components/RepoProof";
 import { MAX_HISTORY, MAX_MESSAGE_CHARS, MAX_QUESTIONS_PER_DAY } from "@/lib/chat-limits";
+import { askFlow } from "@/lib/flows";
 import { readProfile } from "@/lib/profile";
+import { askProof } from "@/lib/proof";
 import { site } from "@/lib/site";
 
 const title = "Ask about Ufedo: a grounded LLM assistant";
@@ -42,7 +46,7 @@ export default function AskCaseStudy() {
       <Link href="/#work" className="link text-sm">
         Back to work
       </Link>
-      <h1 className="mt-6 font-display text-4xl font-medium uppercase leading-tight sm:text-6xl">
+      <h1 className="h1 mt-6">
         Ask about Ufedo
       </h1>
       <p className="mt-5 text-lg">
@@ -56,6 +60,9 @@ export default function AskCaseStudy() {
           : "built, and switched off on this site until I approve the facts file. The code is the same either way."}{" "}
         This is my own product, not a client engagement.
       </p>
+      <div className="mt-8">
+        <RepoProof proof={askProof} />
+      </div>
 
       <Section heading="Customer problem">
         <p>
@@ -72,6 +79,10 @@ export default function AskCaseStudy() {
           file. There is no vector database, because the whole file is small enough to send every
           time, and that keeps every answer traceable to a line I wrote.
         </p>
+        <figure className="rounded-[17px] border border-line bg-panel p-4 sm:p-8">
+          <FlowDiagram flow={askFlow} id="ask" />
+          <FlowLegend />
+        </figure>
         <dl className="border-t border-line">
           {controls.map(([name, text]) => (
             <div key={name} className="grid gap-1 border-b border-line py-3 sm:grid-cols-[160px_1fr]">
