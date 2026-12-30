@@ -84,10 +84,10 @@ const steps = [
 // TODO(Ufedo): I trimmed the cloud, CI/CD and observability lists to the core tools implied by your
 // certifications and CV. Add or remove tools so every item is one you are happy to be interviewed on.
 const skills = [
-  ["LLM and agents", "Claude API, tool use, agents, structured outputs, RAG, prompt caching, evals, human-in-the-loop fallbacks"],
+  ["LLM and agents", "LangGraph, Claude API, tool use, agents, structured outputs, RAG, prompt caching, evals, human-in-the-loop fallbacks"],
   ["Customer and delivery", "Discovery and scoping, success metrics, rapid prototyping, demos, stakeholder partnering, incident command, blameless postmortems"],
   ["AI and data", "Python, SQL, scikit-learn, pandas, vector databases, AWS SageMaker, Apache Airflow"],
-  ["Apps and APIs", "TypeScript, Next.js, Node.js, REST APIs, Zendesk, Jira, Streamlit"],
+  ["Apps and APIs", "Python, FastAPI, TypeScript, Next.js, Node.js, REST APIs, Zendesk, Jira, Streamlit"],
   ["Cloud and delivery", "AWS, Azure, Docker, Kubernetes, Terraform, GitHub Actions"],
   ["Observability", "Prometheus, Grafana, OpenTelemetry, SLOs"],
 ];
@@ -142,20 +142,48 @@ export default function Home() {
         <div className="mt-10 grid gap-8">
           <article className="grid gap-8 rounded-[17px] border border-line bg-panel p-6 sm:p-10 lg:grid-cols-[1.3fr_1fr]">
             <div>
-              <p className="text-sm text-muted">Simulated customer engagement, synthetic data</p>
-              <h3 className="mt-2 font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
+              <h3 className="font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
                 Telecom Ticket Triage Agent
               </h3>
               <p className="mt-4">
-                A support team read about 5,000 tickets a day by hand, so outages waited behind
-                password resets. A Claude agent with tool use searches a knowledge base, classifies
-                and prioritises each ticket, drafts a grounded reply and passes unsure cases to a
-                person.
+                So genuine outages stop waiting behind password resets: a triage system for a
+                support team reading about 5,000 tickets a day by hand, with deterministic safety
+                guards in code, a human-review queue for anything unsure, and every decision
+                audited.
               </p>
+              <dl className="mt-6 grid grid-cols-3 gap-4">
+                <div>
+                  <dd className="font-display text-3xl text-accent sm:text-4xl">
+                    {baseline.outage_recall_pct}%
+                  </dd>
+                  <dt className="mt-1 text-sm text-muted">
+                    outage recall ({baseline.outages_in_set}/{baseline.outages_in_set}) on the
+                    fixed eval set
+                  </dt>
+                </div>
+                <div>
+                  <dd className="font-display text-3xl text-accent sm:text-4xl">
+                    {baseline.accuracy_when_auto_routed_pct}%
+                  </dd>
+                  <dt className="mt-1 text-sm text-muted">accuracy when it auto-routes</dt>
+                </div>
+                <div>
+                  <dd className="font-display text-3xl text-accent sm:text-4xl">
+                    {baseline.auto_routed_pct}%
+                  </dd>
+                  <dt className="mt-1 text-sm text-muted">
+                    of tickets auto-routed; the rest go to a person
+                  </dt>
+                </div>
+              </dl>
               <p className="mt-4 text-muted">
                 {llm
-                  ? `On a fixed set of ${baseline.tickets} hard tickets it scored ${llm.accuracy_pct}% against ${baseline.accuracy_pct}% for the original classifier.`
-                  : `Tested against a fixed set of ${baseline.tickets} hard tickets, with the original classifier kept as the baseline (${baseline.accuracy_pct}% accuracy). Includes a live demo.`}
+                  ? `On a fixed set of ${baseline.tickets} hard tickets the Claude agent scored ${llm.accuracy_pct}% against ${baseline.accuracy_pct}% for the original classifier.`
+                  : `Measured on a fixed set of ${baseline.tickets} hard tickets: ${baseline.accuracy_pct}% overall accuracy for the classical baseline, counting every handoff to a human as a miss. The Claude agent is built but not yet scored. Includes a live demo.`}
+              </p>
+              <p className="mt-4 text-sm text-muted">
+                Limitations: simulated customer engagement on synthetic data; nothing here has run
+                in a live support team. The full limits are stated in the case study.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href={site.caseStudy} className="btn btn-primary">
@@ -191,6 +219,32 @@ export default function Home() {
               </Link>
             </div>
           </article>
+
+          <article className="rounded-[17px] border border-line bg-panel p-6 sm:p-10">
+            <h3 className="font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
+              Platform Engineering IDP
+            </h3>
+            <p className="mt-4 max-w-3xl">
+              A personal portfolio project: an internal developer platform designed for AWS EKS,
+              where a developer fills in a form in Backstage and gets a repository, a pipeline, a
+              catalog entry and a deployment — with Argo CD delivery and OpenTelemetry feeding
+              Prometheus, Loki, Tempo and Grafana.
+            </p>
+            <p className="mt-4 max-w-3xl text-muted">
+              What is proven: the service runs on a real Kubernetes API server in CI under
+              restricted Pod Security, a secret rotates into the pod without a restart, a failed
+              release keeps serving and rolls back, and admission policy refuses all 19 violation
+              fixtures, backed by 188 admission policy tests. What is not: nothing has been
+              applied to AWS, and Backstage, Argo CD and the observability stack have been rendered
+              and validated, never started. The repository records every claim and how it was
+              checked.
+            </p>
+            <div className="mt-7">
+              <a href={site.platformRepo} className="btn" target="_blank" rel="noopener noreferrer">
+                View the code on GitHub
+              </a>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -220,7 +274,8 @@ export default function Home() {
           </ol>
           <p className="border-t border-line pt-8 text-sm text-muted">
             MSc Information Technology, University of Derby · BTech Mathematics &amp; Statistics,
-            FUT Minna · Certified Kubernetes Administrator · AWS Solutions Architect Associate
+            FUT Minna · AWS Solutions Architect – Associate (issued Nov 2025) · Certified
+            Kubernetes Administrator (CKA, issued Sep 2024)
           </p>
         </div>
       </section>

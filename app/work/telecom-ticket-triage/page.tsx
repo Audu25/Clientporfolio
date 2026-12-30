@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import ContactButtons from "@/components/ContactButtons";
 import TriageDemo from "@/components/TriageDemo";
 import { baseline, llm, type EvalRun } from "@/lib/triage-eval";
 import { site } from "@/lib/site";
 
 const title = "Telecom Ticket Triage Agent";
 const description =
-  "Case study: a Claude tool-use agent that classifies, prioritises and routes support tickets, with a live demo and a fixed 113-ticket evaluation against a baseline, on synthetic data.";
+  "Case study: a ticket-triage system with deterministic safety guards, a human-review queue and a fixed 113-ticket evaluation. 100% outage recall for the measured baseline; the Claude agent is built but not yet scored. Synthetic data, simulated customer.";
 
 export const metadata: Metadata = {
   title,
@@ -16,20 +17,30 @@ export const metadata: Metadata = {
   openGraph: { type: "article", title, description, url: site.caseStudy, images: ["/opengraph-image"] },
 };
 
+const headline = [
+  {
+    figure: `${baseline.outage_recall_pct}%`,
+    label: `outage recall (${baseline.outages_in_set}/${baseline.outages_in_set}) on the fixed eval set`,
+  },
+  {
+    figure: `${baseline.accuracy_when_auto_routed_pct}%`,
+    label: "accuracy when it auto-routes",
+  },
+  {
+    figure: `${baseline.auto_routed_pct}%`,
+    label: "of tickets auto-routed; the rest go to a person",
+  },
+  {
+    figure: `${baseline.accuracy_pct}%`,
+    label: "overall accuracy, handoffs counted as misses — below the 90% target",
+  },
+];
+
 const metrics = [
   ["Route outage tickets", "Under 5 minutes"],
   ["Route other tickets", "Under 15 minutes, down from about 4 hours"],
   ["Tag tickets correctly", "At least 90%"],
   ["Cut duplicate tickets", "By a third"],
-];
-
-const flow = [
-  ["Ticket", "Free text from a customer."],
-  ["Claude agent", "Reads it and decides what to look up."],
-  ["Knowledge base", "search_knowledge_base returns the matching policies."],
-  ["Structured decision", "submit_triage: category, priority, confidence, reply."],
-  ["Guards in code", "Outages are always urgent. Low confidence goes to a person."],
-  ["Route and draft", "Team queue, or Human review with a general reply."],
 ];
 
 const pct = (n: number) => `${n.toFixed(1)}%`;
@@ -72,6 +83,98 @@ function Shot({ src, alt, width, height, caption }: { src: string; alt: string; 
   );
 }
 
+function DiagramBox({
+  x,
+  y,
+  width,
+  heading,
+  detail,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  heading: string;
+  detail: string;
+}) {
+  return (
+    <g>
+      <rect x={x} y={y} width={width} height={64} rx={12} fill="none" stroke="currentColor" strokeOpacity={0.45} />
+      <text x={x + width / 2} y={y + 27} textAnchor="middle" fontSize={16} fontWeight={600} fill="currentColor">
+        {heading}
+      </text>
+      <text x={x + width / 2} y={y + 48} textAnchor="middle" fontSize={12.5} fill="currentColor" opacity={0.72}>
+        {detail}
+      </text>
+    </g>
+  );
+}
+
+function DiagramArrow({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: number }) {
+  return (
+    <line
+      x1={x1}
+      y1={y1}
+      x2={x2}
+      y2={y2}
+      stroke="currentColor"
+      strokeOpacity={0.6}
+      strokeWidth={1.5}
+      markerEnd="url(#triage-arrow)"
+    />
+  );
+}
+
+function ArchitectureDiagram() {
+  return (
+    <figure>
+      <svg
+        viewBox="0 0 720 560"
+        role="img"
+        aria-label="Architecture diagram: a ticket arrives through a mock Zendesk webhook, personal data is redacted, a triage provider (TF-IDF baseline or Claude agent with tool use) returns a structured decision, deterministic guards in code apply the outage and confidence rules, confident tickets are routed with a drafted reply and unsure ones enter a human-review queue, and every step is written to an audit log with cost and latency tracing."
+        className="h-auto w-full rounded-xl border border-line bg-panel p-2"
+      >
+        <defs>
+          <marker id="triage-arrow" viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" opacity={0.6} />
+          </marker>
+        </defs>
+        <DiagramBox x={150} y={16} width={420} heading="Ticket arrives" detail="mock Zendesk webhook — no live integration" />
+        <DiagramArrow x1={360} y1={80} x2={360} y2={104} />
+        <DiagramBox x={150} y={108} width={420} heading="PII redaction" detail="before the model and before logging" />
+        <DiagramArrow x1={360} y1={172} x2={360} y2={196} />
+        <DiagramBox
+          x={60}
+          y={200}
+          width={600}
+          heading="Triage provider"
+          detail="v1 TF-IDF baseline · v2 Claude agent (search_knowledge_base, submit_triage) · offline deterministic"
+        />
+        <DiagramArrow x1={360} y1={264} x2={360} y2={288} />
+        <DiagramBox
+          x={60}
+          y={292}
+          width={600}
+          heading="Deterministic guards in code"
+          detail="outages always urgent · under 60% confidence, unclear, refusal or error → human review"
+        />
+        <DiagramArrow x1={220} y1={356} x2={180} y2={396} />
+        <DiagramArrow x1={500} y1={356} x2={540} y2={396} />
+        <DiagramBox x={20} y={400} width={320} heading="Route + drafted reply" detail="confident decisions, grounded in approved policies" />
+        <DiagramBox x={380} y={400} width={320} heading="Human-review queue" detail="approve / reject, with a general holding reply" />
+        <DiagramArrow x1={180} y1={464} x2={300} y2={492} />
+        <DiagramArrow x1={540} y1={464} x2={420} y2={492} />
+        <DiagramBox x={150} y={496} width={420} heading="Audit log + tracing" detail="every decision, guard and review, with cost and latency" />
+      </svg>
+      <figcaption className="mt-2 text-sm text-muted">
+        Two triage engines behind one service, so they can be compared on identical inputs. The
+        model does judgement; code does policy. A model can be wrong about a category — it cannot
+        be wrong about whether a low-confidence ticket reaches a human, because that decision is
+        not the model&apos;s to make.
+      </figcaption>
+    </figure>
+  );
+}
+
 export default function CaseStudy() {
   return (
     <article className="wrap max-w-3xl! py-12 sm:py-16">
@@ -80,15 +183,27 @@ export default function CaseStudy() {
       </Link>
       <h1 className="mt-6 font-display text-4xl font-medium uppercase leading-tight sm:text-6xl">{title}</h1>
       <p className="mt-5 text-lg">
-        Support staff were reading every ticket by hand, and outages waited behind password
-        resets. I built an agent to sort and route them, first with a classic model and then with
-        Claude, and measured both on the same fixed set of hard tickets.
+        A ticket-triage system designed so genuine outages stop waiting behind password resets: a
+        measured classical baseline, a Claude agent with deterministic safety guards around it, and
+        a production service layer — FastAPI, a human-review queue, audit logging, PII redaction,
+        per-ticket cost and latency tracing, and an eval harness with a CI regression gate.
       </p>
-      <p className="mt-6 rounded-xl border border-accent p-4 text-sm">
-        <strong>This is a simulated engagement.</strong> The customer, including its head of
-        support &ldquo;Dana&rdquo;, is fictional, and every ticket and knowledge base article is
-        synthetic. No real customer or company data was used, and nothing here has run in a live
-        support team.
+
+      <dl className="mt-8 grid grid-cols-2 gap-6 rounded-[17px] border border-line bg-panel p-6 sm:grid-cols-4 sm:p-8">
+        {headline.map((item) => (
+          <div key={item.label} className="flex flex-col-reverse justify-end">
+            <dt className="mt-1 text-sm text-muted">{item.label}</dt>
+            <dd className="font-display text-4xl text-accent sm:text-5xl">{item.figure}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 text-sm text-muted">
+        Baseline measured {baseline.run_at} on a fixed set of {baseline.tickets} hard synthetic
+        tickets.{" "}
+        {llm
+          ? `The Claude agent scored ${llm.accuracy_pct}% on the same set.`
+          : "The Claude agent is built but not yet scored, so no figures are claimed for it."}{" "}
+        Full limitations are stated below.
       </p>
 
       <div className="mt-10">
@@ -97,17 +212,25 @@ export default function CaseStudy() {
 
       <Section heading="Customer problem">
         <p>
-          A mid-sized internet provider receives about 5,000 support tickets a day by email and
-          web form into Zendesk. Eight agents read each one, tag it and forward it. Routing takes
-          about 4 hours, and over a day when busy. Customers with no service get angry and send
-          duplicates.
+          The simulated internet provider receives roughly 5,000 support tickets a day. Eight
+          agents read and route them by hand: routing alone takes around four hours on a normal
+          day and over a day when busy. Because the queue is effectively first-come-first-served
+          at the routing step, a street-level outage can sit behind password resets and billing
+          questions. Duplicates compound it — the same incident generates multiple tickets, each
+          consuming agent reading time, with no early signal that they are the same event.
+        </p>
+        <p>
+          The cost is not just agent time. It is time-to-first-action on the tickets that matter
+          most: an outage identified in four hours has already generated repeat contacts, churn
+          risk and a backlog that makes the next day worse.
         </p>
       </Section>
 
-      <Section heading="Discovery">
+      <Section heading="Discovery and success metrics">
         <p>
-          I ran discovery as a simulated customer interview and wrote a brief covering the
-          problem, the current process and how success would be measured. These were the targets:
+          I treated this as a forward-deployed engagement, not a modelling exercise: agree what
+          &ldquo;good&rdquo; means before building anything. The targets were operational, not
+          model-shaped:
         </p>
         <dl className="border-t border-line">
           {metrics.map(([goal, target]) => (
@@ -117,61 +240,124 @@ export default function CaseStudy() {
             </div>
           ))}
         </dl>
-      </Section>
-
-      <Section heading="Scope">
         <p>
-          <strong>In:</strong> classify tickets, flag outages, draft a first reply from approved
-          policies, hand unsure tickets to a person.
+          Those targets shaped every later decision. The 5-minute outage target is why outage
+          detection is a recall problem first (never miss one) and a precision problem second, and
+          why the system is encouraged to hand uncertain tickets to a human rather than guess. A
+          fast wrong route is worse than a slightly slower human one for everything except
+          outages, where a fast escalation is the safe failure mode.
         </p>
         <p>
-          <strong>Out:</strong> live Zendesk integration and non-English tickets.
+          <strong>In scope:</strong> classify each ticket as outage, technical, billing, account or
+          unclear; flag outages as urgent; route to the responsible team; draft a first reply
+          grounded in approved policies; hand anything unsure to a human reviewer.{" "}
+          <strong>Out of scope:</strong> live Zendesk integration (a mock webhook stands in for
+          it) and non-English tickets. The risk in this system is triage quality and failure
+          behaviour, not API plumbing, so proving those first keeps the eventual integration a
+          small, well-understood step.
         </p>
       </Section>
 
       <Section heading="Architecture">
+        <ArchitectureDiagram />
         <p>
-          Version 2 is a Claude agent using tool use. It searches a small knowledge base, then
-          submits one structured decision. Ordinary code, not the model, applies the safety rules.
+          <strong>v1 — TF-IDF + logistic regression.</strong> A classical text classifier: cheap,
+          fast (about 1 ms per ticket, $0 marginal cost), deterministic, and a credible baseline
+          any fancier approach has to beat to justify itself.
         </p>
-        <figure>
-          <ol className="grid gap-2 sm:grid-cols-2" aria-label="Agent flow, in order">
-            {flow.map(([name, text], index) => (
-              <li key={name} className="relative rounded-xl border border-line bg-panel p-4">
-                <span className="font-display text-sm text-accent">Step {index + 1}</span>
-                <p className="font-semibold">{name}</p>
-                <p className="text-sm text-muted">{text}</p>
-              </li>
-            ))}
-          </ol>
-          <figcaption className="mt-2 text-sm text-muted">
-            The model never decides alone whether an unsure ticket is sent: the 60% confidence
-            floor and the outage rule are code.
-          </figcaption>
-        </figure>
         <p>
-          Python with the Anthropic SDK for the agent and the eval; the same agent runs in this
-          site&apos;s demo through a Next.js server route. The v1 classifier (character TF-IDF with
-          logistic regression and fixed template replies) is kept as the baseline.
-          {llm?.model ? ` The agent model is ${llm.model}.` : ""}
+          <strong>v2 — Claude agent with tool use.</strong> The agent calls{" "}
+          <code>search_knowledge_base</code> over 11 approved policies to ground its first-reply
+          draft, and must return its decision through <code>submit_triage</code> as structured
+          JSON — category, urgency, routing, confidence and draft reply in a schema the rest of
+          the system can validate, log and act on. No free-text parsing of model output anywhere
+          downstream.{llm?.model ? ` The agent model is ${llm.model}.` : ""}
+        </p>
+        <p>
+          Around both sits a provider abstraction: an offline deterministic provider runs with no
+          external dependency, which is what makes the service testable and demoable anywhere, and
+          the Claude provider activates only when an API key is set. The service never silently
+          depends on a key being present, and never fails open into an unguarded model call.
         </p>
       </Section>
 
-      <Section heading="Data and evaluation set">
+      <Section heading="Key decisions and tradeoffs">
+        <h3 className="h3 pt-2">Deterministic guards in code, not model confidence</h3>
         <p>
-          The public dataset I found was about online shopping, not telecom, so the training data
-          is synthetic. For the evaluation I wrote one fixed set of {baseline.tickets} hard tickets
-          that neither version had seen: slang, typos, mixed issues, single-home &ldquo;no
-          internet&rdquo; tickets that look like outages, and {baseline.unclear_tickets} vague
-          one-liners where the right answer is &ldquo;ask a person&rdquo;.
+          The safety-critical rules do not live in a prompt. They live in code, where they can be
+          unit-tested and cannot be talked out of existence by a strange ticket: outages are
+          always urgent, whatever the model proposed; and confidence below 60%, an
+          &ldquo;unclear&rdquo; classification, a model refusal or an API error all route to human
+          review, with a general holding reply drafted for the customer.
         </p>
-        <p className="text-sm text-muted">
-          The labels were written by me with AI help and have not been independently reviewed, so
-          treat small differences between versions with caution.
+        <h3 className="h3 pt-2">The 60% threshold: precision bought with coverage</h3>
+        <p>
+          The threshold is a dial between two failure costs. Lower it and more tickets auto-route
+          but more of those routes are wrong; raise it and auto-routing gets safer while humans
+          absorb more of the queue, recreating the original bottleneck. The baseline shows the
+          trade concretely: it auto-routes {pct(baseline.auto_routed_pct)} of tickets at{" "}
+          {pct(baseline.accuracy_when_auto_routed_pct)} accuracy, while its overall accuracy —
+          counting every handoff as a miss — is {pct(baseline.accuracy_pct)}. That gap is the
+          price of caution, paid deliberately, and the threshold should be re-tuned per category
+          with real traffic: the right setting for billing is not the right setting anywhere near
+          outages.
+        </p>
+        <h3 className="h3 pt-2">Why keep both the baseline and the LLM</h3>
+        <ul className="list-disc space-y-3 pl-5 marker:text-accent">
+          <li>
+            <strong>It is the bar.</strong> If an LLM agent cannot beat logistic regression on the
+            same fixed eval set, the extra cost, latency and operational surface are not
+            justified. Without a baseline, &ldquo;the agent works well&rdquo; is unfalsifiable.
+          </li>
+          <li>
+            <strong>It is the fallback.</strong> It runs offline at $0 per ticket. If the model
+            provider is down, triage degrades to the baseline plus human review instead of
+            stopping.
+          </li>
+          <li>
+            <strong>It is the diagnostic.</strong> Its failures are legible — specific phrasings
+            pull it toward specific wrong categories — which made the failure analysis below
+            possible.
+          </li>
+        </ul>
+        <p>
+          The likely end-state with a real customer is a cascade — baseline handles the clear
+          majority, LLM handles ambiguity and drafting — but that is a decision to make with
+          measured Claude numbers in hand, not before. And when a ticket does go to a human, the
+          customer still gets a general acknowledgement: silence reads as being ignored and
+          generates duplicates, while a specific reply for a ticket the system did not understand
+          risks confidently wrong advice.
         </p>
       </Section>
 
-      <Section heading="Results">
+      <Section heading="Evaluation and failure analysis">
+        <p>
+          Evaluation runs against a fixed set of {baseline.tickets} hard synthetic tickets: 30
+          outage, 27 technical, 22 billing, 20 account and {baseline.unclear_tickets} vague. They
+          are written the way customers actually write — slang, typos, mixed issues in one ticket,
+          and single-home faults that look like area outages. The set is fixed so results are
+          comparable across versions; when the Claude agent is scored, it will be scored on
+          exactly these tickets.
+        </p>
+        <p>
+          The definitions prevent gaming the headline number. Accuracy is category-correct over
+          the {baseline.clear_tickets} clear tickets, and <strong>a handoff counts as a
+          miss</strong> — a system cannot inflate accuracy by refusing everything hard. Coverage
+          and accuracy-when-auto-routing are reported alongside, so the precision/coverage trade
+          stays visible, and outage recall and false urgents are reported separately because they
+          carry asymmetric operational cost.
+        </p>
+        <h3 className="h3 pt-2">The 100%-clean trap</h3>
+        <p>
+          The first model scored 100% on clean, well-written tickets — and 50% (2 of 4) on messy
+          ones. That gap is the whole lesson: a tidy eval set measures how well the model handles
+          tickets nobody sends. Retraining with slang and typos reached 12 of 12 on the messy
+          sample; the harder {baseline.tickets}-ticket set then exposed the real level,{" "}
+          {pct(baseline.accuracy_pct)}. Each round of evaluation made the number worse and the
+          knowledge better. I would rather present an honest {pct(baseline.accuracy_pct)} with a
+          named failure mode than a flattering 100% that collapses on first contact with real
+          customers.
+        </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm sm:text-base">
             <caption className="sr-only">
@@ -189,38 +375,38 @@ export default function CaseStudy() {
                 <tr key={label} className="border-b border-line">
                   <th scope="row" className="py-3 pr-4 font-medium">{label}</th>
                   <td className="py-3 pr-4">{value(baseline)}</td>
-                  <td className="py-3">{llm ? value(llm) : "Not run yet"}</td>
+                  <td className="py-3">{llm ? value(llm) : "Not yet scored"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        {/* TODO(Ufedo): run `python eval.py --llm` in the telecom-ticket-triage-agent repo (needs
-            ANTHROPIC_API_KEY), copy results/eval_results.json to data/triage/eval-results.json,
-            then fill in the v2 failure analysis below from results/predictions_llm_agent.csv. */}
         {!llm && (
           <p className="rounded-xl border border-accent p-4 text-sm">
-            <strong>The Claude agent has not been scored yet.</strong> The evaluation harness is
-            built and the baseline numbers above are measured. The agent&apos;s numbers will be
-            added from one run of the same script, not estimated.
+            <strong>The Claude agent has not been scored yet.</strong> It is built, with tool use
+            and guards in place, but no accuracy, cost or latency figures exist for it, and none
+            are claimed here. Its numbers will be added from one run of the same harness on the
+            same fixed set, not estimated.
           </p>
         )}
-        <h3 className="h3 pt-4">Where the baseline fails</h3>
+        <h3 className="h3 pt-2">The key failure: one home vs. an area</h3>
         <p>
-          Of the 99 clear tickets, the baseline got 17 wrong (from {baseline.run_at}). The pattern
-          is consistent: it cannot tell a one-home fault from an area outage. Nine technical
-          tickets such as &ldquo;no internet at all, only my house, neighbour is fine&rdquo;
-          were called outages. Two of those were auto-routed to Network Operations (at 84% and 66%
-          confidence). The other seven fell below its 60% floor and went to a person, but still
-          carried an urgent flag.
+          The dominant failure is distinguishing a single-home fault from an area outage. Nine
+          technical tickets — one household&apos;s problem — were classified as outages, and two
+          of those were auto-routed to Network Operations as urgent. The language overlaps heavily
+          (&ldquo;no internet since this morning&rdquo;, &ldquo;whole house is down&rdquo; vs.
+          &ldquo;whole street is down&rdquo;), and a TF-IDF model sees word overlap, not scope.
+          Secondary failures: IPv6, VPN and router-login issues mislabelled into neighbouring
+          categories.
         </p>
         <p>
-          It scores 100% outage recall, but that is partly because it calls many things outages:
-          {" "}{baseline.false_urgent_count} tickets that were not outages were flagged urgent.
-          Only {pct(baseline.auto_routed_pct)} of clear tickets were routed without a person
-          looking, so most of its accuracy comes from handing tickets off. Errors on technical
-          tickets that use unusual words (&ldquo;IPv6&rdquo;, &ldquo;VPN&rdquo;, &ldquo;router
-          login&rdquo;) were labelled account or billing.
+          Operationally, this failure direction is the tolerable one — a false urgent costs
+          Network Operations a look; a missed outage costs hours — which is why the guards bias
+          that way. But {baseline.false_urgent_count} false urgents in a small eval set would not
+          scale as noise at 5,000 tickets a day; it would become its own queue. Reading scope and
+          context, not keywords, is precisely the judgement call where the Claude agent is
+          expected to earn its cost. Expected, not assumed: that claim stays unmade until the
+          agent is scored on the same set.
         </p>
         <Shot
           src="/images/triage/messy-results.webp"
@@ -231,33 +417,119 @@ export default function CaseStudy() {
         />
       </Section>
 
-      <Section heading="How far to trust this">
+      <Section heading="Production layer">
+        <p>
+          Triage quality is only half the product. The other half is being able to run it, observe
+          it, audit it and change it safely — the difference between a demo and something an
+          operations team can be handed:
+        </p>
         <ul className="list-disc space-y-3 pl-5 marker:text-accent">
-          <li>The data, the knowledge base and the customer are synthetic. Accuracy on real tickets would likely be lower.</li>
-          <li>The {baseline.tickets} evaluation tickets and their labels are mine. A set labelled by the support team would be a stronger test.</li>
-          <li>The v1 test scores of 100% came from the same templates as its training data and said very little. That is why I built the harder set.</li>
-          <li>Routing time and duplicate tickets were targets. I have not measured them.</li>
-          <li>The demo&apos;s daily limit means I could not test it at scale. Cost and speed come from the evaluation run, not from the demo.</li>
+          <li>
+            <strong>FastAPI service</strong> exposing the triage workflow as a deployable API,
+            with a mock Zendesk webhook exercising the integration boundary end to end.
+          </li>
+          <li>
+            <strong>Human-review queue</strong> with list, approve and reject, so handoffs are a
+            workflow, not a dead letter box. Reviewer decisions are also the raw material for
+            future labelled training and eval data.
+          </li>
+          <li>
+            <strong>Audit log and tracing</strong> — every decision, guard intervention and
+            reviewer action recorded, with per-ticket cost and latency attached, so any routing
+            outcome can be reconstructed and the unit economics are observable per ticket.
+          </li>
+          <li>
+            <strong>PII redaction</strong> before the model and before logging: customer data is
+            minimised at the boundary, not scrubbed as an afterthought.
+          </li>
+          <li>
+            <strong>Operations console and monitoring</strong> — KPI cards, live triage with the
+            guard explanation for every decision, the review queue and audit trail; Prometheus{" "}
+            <code>triage_*</code> metrics with bounded label cardinality, and a provisioned
+            Grafana dashboard in a Docker Compose stack (app, Prometheus, Grafana). Any numbers
+            shown from that stack come from a local run seeded with synthetic demo load — not
+            production traffic.
+          </li>
+          <li>
+            <strong>Eval harness with a CI regression gate</strong> — the fixed eval set runs in
+            CI, so a prompt, model or threshold change that regresses triage quality fails the
+            build instead of reaching customers. Kubernetes manifests (non-root deployment,
+            probes, resource limits, HPA) describe the deployment shape; they have not been
+            applied to a live cluster.
+          </li>
         </ul>
       </Section>
 
-      <Section heading="Lessons">
-        <ul className="list-disc space-y-3 pl-5 marker:text-accent">
-          <li>A perfect score is a reason to check the test, not to celebrate.</li>
-          <li>Test input has to look like what customers really type.</li>
+      <Section heading="Rollout: shadow, assisted, auto-route">
+        <p>No stage is entered on enthusiasm; each has a gate tied to the discovery targets.</p>
+        <ol className="list-decimal space-y-3 pl-5 marker:text-accent">
           <li>
-            A fallback needs checking end to end. In v1, unsure tickets went to a person but still
-            got a category-specific reply, so I changed it to a general one. v2 keeps that rule in
-            code.
+            <strong>Shadow mode.</strong> The system triages real tickets but takes no action;
+            its decisions are compared against the human agents&apos; actual routing. Gate:
+            outage recall at or near 100% on live traffic, tagging accuracy trending to the 90%
+            target, every disagreement reviewed and categorised. This also produces the first
+            honestly labelled, real-distribution dataset.
           </li>
-          <li>Check that a public dataset matches the domain before building on it.</li>
+          <li>
+            <strong>Assisted mode.</strong> The system routes and drafts, but a human approves
+            before anything reaches the customer or the destination team. Gate: approval rate and
+            edit distance on drafts show review is verification, not rework, and the false-urgent
+            rate is low enough that Network Operations trusts the urgent flag.
+          </li>
+          <li>
+            <strong>Auto-route, per category.</strong> Categories graduate individually, starting
+            where a wrong route is cheapest (billing, account) and only later approaching
+            anything outage-adjacent. Outages keep their deterministic urgent guard at every
+            stage, and any category can be demoted back to assisted mode if live metrics regress.
+          </li>
+        </ol>
+      </Section>
+
+      <Section heading="Limitations">
+        <ul className="list-disc space-y-3 pl-5 marker:text-accent">
+          <li>
+            Simulated customer engagement, synthetic data. The customer, every ticket and the
+            knowledge base are fictional, and the system has never run in a live support team.
+            Accuracy on real tickets would likely be lower.
+          </li>
+          <li>
+            <strong>The Claude agent is unscored</strong> — it has not been run with an Anthropic
+            API key yet. The central v2 claim, that an LLM resolves the one-home-vs-area failure
+            better than the baseline, is currently a hypothesis with an architecture, not a
+            result.
+          </li>
+          <li>
+            Accuracy is below target: {pct(baseline.accuracy_pct)} overall against a 90% target.
+            The gap is concentrated in known failure modes, but it is a gap. Routing time and
+            duplicate reduction were targets and have not been measured; the duplicate target has
+            no mechanism behind it yet.
+          </li>
+          <li>
+            The {baseline.tickets} evaluation tickets and their labels were written by me with AI
+            help and have not been independently reviewed, so results measure performance against
+            my own labelling judgement, not ground truth.
+          </li>
+          <li>
+            Confidence calibration is unknown: the 60% threshold assumes confidence scores mean
+            something comparable across categories and providers, which needs calibration against
+            real outcomes.
+          </li>
+          <li>
+            English only, and no live Zendesk integration. Both are scoped exclusions a real
+            deployment would need to close, and non-English traffic would need its own eval set,
+            not an assumption of transfer.
+          </li>
+          <li>
+            Distribution shift: real ticket mix, seasonal incidents and product changes will move
+            the input distribution. The eval gate catches regressions on yesterday&apos;s tickets,
+            not tomorrow&apos;s. Console and dashboard numbers are local demo synthetic load, not
+            customer or production results.
+          </li>
         </ul>
       </Section>
 
       <Section heading="The v1 baseline demo">
         <p>These are screenshots of the original Streamlit demo, which runs the baseline model only.</p>
-        {/* TODO(Ufedo): replace these with clean screenshots or a short loop of the new demo above,
-            captured once ANTHROPIC_API_KEY is set. They are not faked here. */}
         <Shot
           src="/images/triage/outage-demo.webp"
           alt="v1 demo result: outage, urgent, 89% confidence, routed to Network Operations with a template draft reply"
@@ -276,17 +548,37 @@ export default function CaseStudy() {
 
       <Section heading="Next steps">
         <ul className="list-disc space-y-2 pl-5 marker:text-accent">
-          <li>Score the Claude agent and publish its failures next to the baseline&apos;s.</li>
-          <li>Compare a cheaper, faster model on the same set.</li>
-          <li>Test on real, labelled tickets, with the same fixed set for every version.</li>
-          <li>Connect to the Zendesk API and track the four target metrics.</li>
+          <li>Score the Claude agent on the fixed set and publish its failures next to the baseline&apos;s.</li>
+          <li>With a real customer: re-run discovery, get real labelled tickets with independently reviewed labels, and decide baseline vs. LLM vs. cascade on measured accuracy, cost and latency.</li>
+          <li>Shadow-mode deployment behind their real helpdesk, then calibrate thresholds per category from shadow data.</li>
+          <li>Build the duplicate-detection mechanism against real incident patterns to chase the one-third reduction target.</li>
         </ul>
         <p className="pt-4">
+          The through-line is the forward-deployed one: start from the customer&apos;s operational
+          pain, agree measurable targets, build the simplest thing that can be measured honestly,
+          let evaluation — not optimism — decide what gets automated, and wrap it in the
+          production controls that make automation safe to trust.
+        </p>
+        <div className="flex flex-wrap gap-3 pt-4">
           <a href={site.repo} className="btn" target="_blank" rel="noopener noreferrer">
             View the code on GitHub
           </a>
-        </p>
+        </div>
       </Section>
+
+      <section className="mt-16 rounded-[17px] border border-line bg-panel p-6 sm:p-10">
+        <h2 className="h2">Want this kind of work?</h2>
+        <p className="mt-4 max-w-2xl">
+          I&apos;m open to forward deployed and applied AI engineering roles, based in London.
+          Email is the quickest way to reach me: {site.email}
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <ContactButtons />
+          <a href={site.github} className="btn" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+        </div>
+      </section>
     </article>
   );
 }
