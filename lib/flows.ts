@@ -30,7 +30,7 @@ export const askFlow: Flow = {
     [{ title: "Check the facts are approved", detail: ["Off until every line is signed off"], kind: "guard" }],
     [{ title: "Check the request", detail: [`Same site, ${MAX_MESSAGE_CHARS} characters, ${MAX_QUESTIONS_PER_DAY} questions a day`], kind: "guard" }],
     [
-      { title: "Claude writes an answer", detail: ["Told to use only", "the approved facts"] },
+      { title: "Claude answers", detail: ["Told to use only", "the approved facts"] },
       { title: "Facts file", detail: ["data/profile.md,", "versioned in Git"], kind: "data" },
     ],
     [
