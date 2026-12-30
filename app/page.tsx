@@ -1,17 +1,26 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import ContactButtons from "@/components/ContactButtons";
 import Reviews from "@/components/Reviews";
 import { baseline, llm } from "@/lib/triage-eval";
+import { notes } from "@/lib/notes";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const proof = [
-  { figure: "25%", text: "less time spent on targeted tasks with AI agents and automations at Comcast" },
-  { figure: "70%", text: "active adoption within 6 weeks of launch at Comcast" },
-  { figure: "30%", text: "less time spent on targeted tasks with AI tools and automations at HelloFresh" },
+  {
+    figure: "25%",
+    text: "less time on targeted tasks at Comcast, across customer care, field operations and network support workflows",
+  },
+  {
+    figure: "70%",
+    text: "active adoption within 6 weeks of launch at Comcast, after discovery workshops, demos and onboarding",
+  },
+  {
+    figure: "30%",
+    text: "less time on targeted tasks at HelloFresh, across operations, supply chain and customer care workflows",
+  },
 ];
 
 const roles = [
@@ -81,15 +90,57 @@ const steps = [
   },
 ];
 
-// TODO(Ufedo): I trimmed the cloud, CI/CD and observability lists to the core tools implied by your
-// certifications and CV. Add or remove tools so every item is one you are happy to be interviewed on.
-const skills = [
-  ["LLM and agents", "LangGraph, Claude API, tool use, agents, structured outputs, RAG, prompt caching, evals, human-in-the-loop fallbacks"],
-  ["Customer and delivery", "Discovery and scoping, success metrics, rapid prototyping, demos, stakeholder partnering, incident command, blameless postmortems"],
-  ["AI and data", "Python, SQL, scikit-learn, pandas, vector databases, AWS SageMaker, Apache Airflow"],
-  ["Apps and APIs", "Python, FastAPI, TypeScript, Next.js, Node.js, REST APIs, Zendesk, Jira, Streamlit"],
-  ["Cloud and delivery", "AWS, Azure, Docker, Kubernetes, Terraform, GitHub Actions"],
-  ["Observability", "Prometheus, Grafana, OpenTelemetry, SLOs"],
+// Evidence-linked capabilities: every claim points at where it was proved, not a tool list.
+const capabilities = [
+  {
+    name: "AI agents and evaluation",
+    evidence:
+      "Fixed-set eval harness with a CI regression gate, deterministic guards and a human-review queue — Telecom Ticket Triage Agent case study. Claude and OpenAI APIs, tool use, structured outputs, RAG.",
+    href: "/work/telecom-ticket-triage",
+    link: "See the case study",
+  },
+  {
+    name: "Customer discovery and delivery",
+    evidence:
+      "Discovery workshops, agreed success metrics, demos and onboarding driving 70% adoption in 6 weeks at Comcast and 75% in 8 weeks at HelloFresh.",
+    href: "#experience",
+    link: "See experience",
+  },
+  {
+    name: "Python services and APIs",
+    evidence:
+      "FastAPI triage service with audit logging and PII redaction; Docker-based model APIs on AWS at eHealth4everyone feeding programme apps used by 2,000+ people.",
+    href: "/work/telecom-ticket-triage",
+    link: "See the case study",
+  },
+  {
+    name: "Kubernetes and platform engineering",
+    evidence:
+      "Certified Kubernetes Administrator (CKA, Sep 2024); Platform Engineering IDP for AWS EKS with admission policy tests and rollback, proven in CI.",
+    href: "https://github.com/Audu25/platform-engineering-idp",
+    link: "View the code",
+  },
+  {
+    name: "Cloud architecture",
+    evidence:
+      "AWS Certified Solutions Architect – Associate (Nov 2025); production AI and data solutions on AWS and Azure across telecoms, food delivery and digital health.",
+    href: "#experience",
+    link: "See experience",
+  },
+  {
+    name: "Observability and production support",
+    evidence:
+      "Prometheus metrics and Grafana dashboards for handoff rate, false-urgent budget, cost and latency per ticket; 500 AI outputs reviewed a week at Comcast, repeat incidents cut 20% at HelloFresh.",
+    href: "/work/telecom-ticket-triage",
+    link: "See the case study",
+  },
+  {
+    name: "Machine learning on messy data",
+    evidence:
+      "Python data pipelines at eHealth4everyone cutting training-data preparation time 40%; models lifted 15% in accuracy before release, monitored for drift.",
+    href: "#experience",
+    link: "See experience",
+  },
 ];
 
 export default function Home() {
@@ -105,11 +156,22 @@ export default function Home() {
             I turn messy customer problems into working AI, with 7 years of building and shipping AI
             and data solutions across telecoms, food delivery and digital health.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <p className="mt-4 font-medium">
+            Open to Forward Deployed AI Engineer roles — London / remote.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link href={site.caseStudy} className="btn btn-primary">
               Read the case study
             </Link>
-            <ContactButtons />
+            <a href={`mailto:${site.email}`} className="font-medium hover:text-accent">
+              Email
+            </a>
+            <a href={site.linkedin} className="font-medium hover:text-accent" target="_blank" rel="noopener noreferrer">
+              LinkedIn
+            </a>
+            <a href={site.cv} className="font-medium hover:text-accent" download="Ufedo-Audu-CV.pdf">
+              CV
+            </a>
           </div>
         </div>
         <div className="relative mx-auto w-full max-w-[320px]">
@@ -123,6 +185,19 @@ export default function Home() {
             fetchPriority="high"
             className="aspect-[4/5] w-full rounded-[17px] object-cover"
           />
+        </div>
+      </section>
+
+      <section aria-label="Employers and credentials" className="border-t border-line">
+        <div className="wrap flex flex-wrap items-baseline gap-x-6 gap-y-2 py-6">
+          <p className="font-display text-lg uppercase tracking-wide">
+            Comcast <span className="text-muted">·</span> HelloFresh{" "}
+            <span className="text-muted">·</span> eHealth4everyone
+          </p>
+          <p className="text-sm text-muted">
+            AWS Solutions Architect – Associate (Nov 2025) · CKA (Sep 2024) · MSc Information
+            Technology, University of Derby
+          </p>
         </div>
       </section>
 
@@ -231,22 +306,6 @@ export default function Home() {
 
           <article className="rounded-[17px] border border-line bg-panel p-6 sm:p-10">
             <h3 className="font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
-              Ask about Ufedo
-            </h3>
-            <p className="mt-4 max-w-3xl">
-              An assistant that answers recruiter questions only from a facts file I approve, says
-              &ldquo;I don&apos;t know&rdquo; instead of guessing, streams its replies and is held
-              in check by rate limits, a daily cap and prompt caching.
-            </p>
-            <div className="mt-7">
-              <Link href={site.askStudy} className="btn btn-primary">
-                Read the case study
-              </Link>
-            </div>
-          </article>
-
-          <article className="rounded-[17px] border border-line bg-panel p-6 sm:p-10">
-            <h3 className="font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
               Platform Engineering IDP
             </h3>
             <p className="mt-4 max-w-3xl">
@@ -268,6 +327,25 @@ export default function Home() {
               <a href={site.platformRepo} className="btn" target="_blank" rel="noopener noreferrer">
                 View the code on GitHub
               </a>
+            </div>
+          </article>
+
+          <article className="rounded-[17px] border border-line bg-panel p-6 sm:p-10">
+            <h3 className="font-display text-3xl font-medium uppercase leading-tight sm:text-4xl">
+              Ask about Ufedo
+            </h3>
+            <p className="mt-3 text-sm font-semibold uppercase tracking-wide text-muted">
+              Built, switched off pending facts approval
+            </p>
+            <p className="mt-4 max-w-3xl">
+              An assistant that answers recruiter questions only from a facts file I approve, says
+              &ldquo;I don&apos;t know&rdquo; instead of guessing, streams its replies and is held
+              in check by rate limits, a daily cap and prompt caching.
+            </p>
+            <div className="mt-7">
+              <Link href={site.askStudy} className="btn">
+                Read the case study
+              </Link>
             </div>
           </article>
         </div>
@@ -321,15 +399,54 @@ export default function Home() {
               </li>
             ))}
           </ol>
-          <h3 className="h3 mt-16">Skills</h3>
+          <h3 className="h3 mt-16">Capabilities, with evidence</h3>
           <dl className="mt-6 grid gap-6 sm:grid-cols-2">
-            {skills.map(([group, list]) => (
-              <div key={group} className="border-t border-line pt-4">
-                <dt className="font-semibold">{group}</dt>
-                <dd className="mt-1 text-sm text-muted">{list}</dd>
+            {capabilities.map((capability) => (
+              <div key={capability.name} className="border-t border-line pt-4">
+                <dt className="font-semibold">{capability.name}</dt>
+                <dd className="mt-1 text-sm text-muted">
+                  {capability.evidence}{" "}
+                  {capability.href.startsWith("http") ? (
+                    <a href={capability.href} className="font-medium text-accent" target="_blank" rel="noopener noreferrer">
+                      {capability.link}
+                    </a>
+                  ) : (
+                    <Link href={capability.href} className="font-medium text-accent">
+                      {capability.link}
+                    </Link>
+                  )}
+                </dd>
               </div>
             ))}
           </dl>
+        </div>
+      </section>
+
+      <section id="notes" className="border-t border-line">
+        <div className="wrap py-20">
+          <h2 className="h2">Field notes</h2>
+          <p className="mt-5 max-w-2xl text-muted">
+            Short notes on deploying AI with customers — guards, honest evaluation, and rollout
+            gates.
+          </p>
+          <div className="mt-10 grid gap-8 sm:grid-cols-3">
+            {notes.map((note) => (
+              <article key={note.slug} className="border-t-[3px] border-accent pt-4">
+                <p className="text-sm text-muted">{note.date}</p>
+                <h3 className="h3 mt-2">
+                  <Link href={`/notes/${note.slug}`} className="hover:text-accent">
+                    {note.title}
+                  </Link>
+                </h3>
+                <p className="mt-3 text-sm text-muted">{note.summary}</p>
+              </article>
+            ))}
+          </div>
+          <p className="mt-8">
+            <Link href="/notes" className="font-medium text-accent">
+              All field notes
+            </Link>
+          </p>
         </div>
       </section>
     </>

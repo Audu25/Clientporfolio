@@ -26,6 +26,22 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  jobTitle: site.role,
+  url: site.url,
+  email: `mailto:${site.email}`,
+  address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" },
+  sameAs: [site.linkedin, site.github],
+  alumniOf: { "@type": "CollegeOrUniversity", name: "University of Derby" },
+  hasCredential: [
+    { "@type": "EducationalOccupationalCredential", name: "AWS Certified Solutions Architect – Associate" },
+    { "@type": "EducationalOccupationalCredential", name: "Certified Kubernetes Administrator (CKA)" },
+  ],
+};
+
 // Applies the saved theme before first paint, so dark mode does not flash.
 const themeScript = `try{if(localStorage.getItem("ufedo-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
 
@@ -41,6 +57,7 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
       </head>
       <body className="font-sans antialiased">
         <a

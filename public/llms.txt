@@ -1,0 +1,18 @@
+# Ufedo Audu — Forward Deployed AI Engineer
+
+> Forward Deployed AI Engineer in London. I turn messy customer problems into working AI, with 7 years of building and shipping AI and data solutions across telecoms, food delivery and digital health.
+
+Experience: Comcast (Forward Deployed Engineer, Oct 2025–present), HelloFresh (Forward Deployed Engineer, Nov 2024–Oct 2025), eHealth4everyone (AI Engineer, Jan 2019–Aug 2023). AWS Certified Solutions Architect – Associate (Nov 2025). Certified Kubernetes Administrator, CKA (Sep 2024). MSc Information Technology, University of Derby.
+
+## Key pages
+
+- [Home](https://www.ufedoaudu.dev/): positioning, selected work, experience, how I work.
+- [Telecom Ticket Triage Agent case study](https://www.ufedoaudu.dev/work/telecom-ticket-triage): simulated engagement on synthetic data; deterministic guards, human-review queue, fixed 113-ticket evaluation (82.8% baseline accuracy counting handoffs as misses, 30/30 outage recall), Prometheus/Grafana observability, staged rollout. The Claude agent is built but not yet scored; no figures are claimed for it.
+- [Field notes](https://www.ufedoaudu.dev/notes): short notes on deterministic guards, honest evaluation, and rollout gates.
+- [Ask about Ufedo](https://www.ufedoaudu.dev/work/ask-about-ufedo): assistant built, currently switched off pending approval of its facts file.
+
+## Contact
+
+- Email: ufedoaudu94@gmail.com
+- LinkedIn: https://www.linkedin.com/in/ufedo-audu
+- GitHub: https://github.com/Audu25
