@@ -92,7 +92,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
       className="fixed inset-x-2 bottom-20 z-50 flex h-[min(34rem,calc(100dvh-6rem))] flex-col overflow-hidden rounded-[17px] border border-line bg-bg shadow-2xl sm:left-auto sm:right-4 sm:w-96"
     >
       <div className="flex items-center justify-between border-b border-line bg-panel py-1 pl-4 pr-1">
-        <p className="font-display text-xl uppercase">Ask about Ufedo</p>
+        <p className="font-display text-lg font-semibold tracking-[-0.02em]">Ask about Ufedo</p>
         <button type="button" onClick={onClose} aria-label="Close chat" className="flex h-11 w-11 items-center justify-center">
           <X size={18} aria-hidden="true" />
         </button>

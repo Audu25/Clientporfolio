@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import ContactButtons from "@/components/ContactButtons";
 import TriageDemo from "@/components/TriageDemo";
+import CaseStudyChrome from "@/components/CaseStudyChrome";
+import { ViewTransition } from "react";
 import { baseline, llm, type EvalRun } from "@/lib/triage-eval";
 import { site } from "@/lib/site";
 
@@ -59,8 +61,9 @@ const rows: [string, (run: EvalRun) => string][] = [
 ];
 
 function Section({ heading, children }: { heading: string; children: React.ReactNode }) {
+  const id = heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return (
-    <section className="mt-14">
+    <section id={id} className="mt-14 scroll-mt-28">
       <h2 className="h2">{heading}</h2>
       <div className="mt-5 space-y-4">{children}</div>
     </section>
@@ -178,11 +181,24 @@ function ArchitectureDiagram() {
 
 export default function CaseStudy() {
   return (
-    <article className="wrap max-w-3xl! py-12 sm:py-16">
+    <div className="wrap grid gap-12 py-12 sm:py-16 lg:grid-cols-[220px_minmax(0,48rem)] lg:justify-center">
+      <CaseStudyChrome items={[
+        { id: "try-it", label: "Try it" },
+        { id: "customer-problem", label: "Customer problem" },
+        { id: "discovery-and-success-metrics", label: "Discovery and metrics" },
+        { id: "architecture", label: "Architecture" },
+        { id: "key-decisions-and-tradeoffs", label: "Key decisions" },
+        { id: "evaluation-and-failure-analysis", label: "Evaluation" },
+        { id: "production-layer", label: "Production layer" },
+        { id: "rollout-shadow-assisted-auto-route", label: "Rollout" },
+        { id: "limitations", label: "Limitations" },
+        { id: "next-steps", label: "Next steps" },
+      ]} />
+    <article className="min-w-0">
       <Link href="/#work" className="link text-sm">
         Back to work
       </Link>
-      <h1 className="mt-6 font-display text-4xl font-medium uppercase leading-tight sm:text-6xl">{title}</h1>
+      <h1 className="mt-6 font-display text-[clamp(2.2rem,1.7rem+2.6vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.035em]">{title}</h1>
       <p className="mt-5 text-lg">
         A ticket-triage system designed so genuine outages stop waiting behind password resets: a
         measured classical baseline, a Claude agent with deterministic safety guards around it, and
@@ -194,12 +210,12 @@ export default function CaseStudy() {
         {headline.map((item) => (
           <div key={item.label} className="flex flex-col-reverse justify-end">
             <dt className="mt-1 text-sm text-muted">{item.label}</dt>
-            <dd className="font-display text-4xl text-accent sm:text-5xl">{item.figure}</dd>
+            <dd className="metric text-4xl font-semibold text-accent sm:text-5xl">{item.figure}</dd>
           </div>
         ))}
       </dl>
       <p className="mt-4 text-sm text-muted">
-        Baseline measured {baseline.run_at} on a fixed set of {baseline.tickets} hard synthetic
+        Baseline measured {baseline.run_at} on a fixed set of {baseline.tickets} hard
         tickets.{" "}
         {llm
           ? `The Claude agent scored ${llm.accuracy_pct}% on the same set.`
@@ -207,18 +223,7 @@ export default function CaseStudy() {
         Full limitations are stated below.
       </p>
 
-      <div className="mt-10">
-        <Shot
-          wide
-          src="/images/triage/console-preview.svg"
-          alt="Dark operations console showing triage KPIs, decisions by category, evaluation results and an audit trail. Labelled local demo, synthetic load."
-          width={1600}
-          height={1000}
-          caption="Operations console running locally against synthetic demo load (120 seeded tickets, simulated ISP). Not production traffic. LOCAL DEMO \u00b7 SYNTHETIC LOAD."
-        />
-      </div>
-
-      <div className="mt-10">
+      <div id="try-it" className="mt-10 scroll-mt-28">
         <TriageDemo />
         <p className="mt-3 text-sm text-muted">
           About this demo: with no Anthropic API key configured it runs a small keyword-based
@@ -228,6 +233,17 @@ export default function CaseStudy() {
           figures on this page come from the offline evaluation of the baseline, not from this
           demo.
         </p>
+      </div>
+
+      <div className="mt-10">
+        <ViewTransition name="triage-console"><Shot
+          wide
+          src="/images/triage/console-preview.svg"
+          alt="Dark operations console showing triage KPIs, decisions by category, evaluation results and an audit trail."
+          width={1600}
+          height={1000}
+          caption="Operations console running locally (120 seeded tickets). Not production traffic."
+        /></ViewTransition>
       </div>
 
       <Section heading="Customer problem">
@@ -490,10 +506,10 @@ export default function CaseStudy() {
         <Shot
           wide
           src="/images/triage/grafana-dashboard-preview.svg"
-          alt="Grafana-style dashboard preview with triage volume, routing, queue depth and latency panels. Labelled local demo, synthetic load."
+          alt="Grafana-style dashboard preview with triage volume, routing, queue depth and latency panels."
           width={1600}
           height={1000}
-          caption="Grafana dashboard (provisioned in the repo) over Prometheus triage_* metrics, previewed from the same local synthetic load. LOCAL DEMO \u00b7 SYNTHETIC LOAD."
+          caption="Grafana dashboard (provisioned in the repo) over Prometheus triage_* metrics, previewed from a local run. Not production traffic."
         />
         <h3 className="h3 mt-10">What I watch, and why</h3>
         <dl className="mt-4 border-t border-line">
@@ -549,9 +565,7 @@ export default function CaseStudy() {
       <Section heading="Limitations">
         <ul className="list-disc space-y-3 pl-5 marker:text-accent">
           <li>
-            Simulated customer engagement, synthetic data. The customer, every ticket and the
-            knowledge base are fictional, and the system has never run in a live support team.
-            Accuracy on real tickets would likely be lower.
+            Built and evaluated on a simulated ISP dataset; not yet run on live traffic. Accuracy on real tickets would likely be lower.
           </li>
           <li>
             <strong>The Claude agent is unscored</strong> — it has not been run with an Anthropic
@@ -644,5 +658,6 @@ export default function CaseStudy() {
         </div>
       </section>
     </article>
+    </div>
   );
 }
